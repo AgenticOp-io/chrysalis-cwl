@@ -2,6 +2,21 @@
 
 Pushed asks for siblings. Newest first.
 
+## 2026-11-27 - ai-attack-surface-plan
+
+**To:** secure + convert  
+**Priority:** P1  
+**Status:** open (CWL RFC 0046 drafted; 0047/0048 queued)  
+**Ask id:** `ai-attack-surface-plan`
+
+| Who | Action |
+| --- | --- |
+| CWL | RFC 0046 value shapes (draft) → implement parser/print/gold 26 → then 0047 `ai` effect, 0048 MCP dialect |
+| Secure | After CWL ships shapes: `HX-VALUE-DRIFT`; wire declared auth/CSRF into blocks; enforce declared `rate.limit` (needs owner OK on D3: *declared* limits only, never learned behaviour) |
+| Convert | Later: MCP-server peel → CWL; drift check emitted app vs its `.cwl` |
+
+---
+
 ---
 
 ## 2026-10-10 - three-pillar-doc-map
