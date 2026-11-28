@@ -2736,3 +2736,13 @@ What to do:
 ### Not verified
 
 Command names are from memory of the earlier session. Confirm `sync:convert` and the smoke script names in your `package.json` before running.
+
+## 2026-11-28 — keep-up handoff: ai + valueShapes field names (candidate/cwl-keep-up)
+
+Verify: `npm run test:language` (gold 43 `43-ai-effect-edges` added; empty `untrusted()/tools()/noleak()` now parse to `[]`, no longer `ai-malformed`).
+
+Fields on each parsed route (`parseCwlModule(...).routes[]`):
+- `route.valueShapes` = `{ query: {<name>: shape}, body: {<name>: shape} }`, shape = `{ kind, max?, required? }` (e.g. `{kind:"string",max:2000,required:true}`). Secure `HX-VALUE-DRIFT`: copy onto DNA routes; undeclared fields carry no shape.
+- `route.ai` = `null` | `{ model: string, untrusted: string[], tools: [{name, max?}], noleak: string[] }`. Convert `ai.call` lowering reads exactly these; `tools: []` means no tool allowed. Secure `HX-AI-TOOL` = call not in `tools[].name` or over `max`; `HX-AI-LEAK` = response carries a `noleak` name (declared-only; the name need not be a secret field).
+- Malformed `ai` → `route.attachmentHoles` contains `ai-malformed`; unbound untrusted name → hole `ai-untrusted-unbound:<name>`.
+- Convert: after `sync:convert`, language edits live in CWL `scripts/hub-ingest`, never `packages/cwl/lib`.

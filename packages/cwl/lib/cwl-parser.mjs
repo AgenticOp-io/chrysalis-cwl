@@ -1292,7 +1292,7 @@ function parseAiStatement(modelRaw, rest) {
   const out = { model: lit.value, untrusted: [], tools: [], noleak: [] };
   const clauseRe = /(untrusted|tools|noleak)\(([^()]*)\)/g;
   for (const [, kind, body] of rest.matchAll(clauseRe)) {
-    for (const raw of body.split(",")) {
+    for (const raw of body.trim() === "" ? [] : body.split(",")) { // empty clause = empty list
       const arg = raw.trim();
       if (kind === "tools") {
         const tm = /^([a-zA-Z_]\w*)(?:\s+max=(\d+))?$/.exec(arg);
