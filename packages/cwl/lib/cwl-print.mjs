@@ -642,6 +642,14 @@ export function printCwlModule(mod, opts = {}) {
       const shape = valueShapes.body[name];
       lines.push(shape ? `  body ${name}: ${printValueShape(shape)};` : `  body ${name};`);
     }
+    if (route.ai) {
+      const a = route.ai;
+      const clauses = [`ai model ${printCwlLiteral(a.model)}`];
+      if (a.untrusted.length) clauses.push(`untrusted(${a.untrusted.join(", ")})`);
+      if (a.tools.length) clauses.push(`tools(${a.tools.map((t) => (t.max === undefined ? t.name : `${t.name} max=${t.max}`)).join(", ")})`);
+      if (a.noleak.length) clauses.push(`noleak(${a.noleak.join(", ")})`);
+      lines.push(`  ${clauses.join(" ")};`);
+    }
     for (const h of route.responseHeaders ?? []) {
       if (Object.prototype.hasOwnProperty.call(h, "default")) {
         lines.push(`  response-header ${h.name} = ${printCwlLiteral(h.default)};`);
@@ -803,6 +811,7 @@ export function canonicalizeCwlModule(mod) {
       })),
       handlerBodyParams: [...(r.handlerBodyParams ?? [])],
       valueShapes: r.valueShapes ? { query: { ...r.valueShapes.query }, body: { ...r.valueShapes.body } } : undefined,
+      ai: r.ai ? { model: r.ai.model, untrusted: [...r.ai.untrusted], tools: r.ai.tools.map((t) => ({ ...t })), noleak: [...r.ai.noleak] } : undefined,
       handlerMultipartFields: [...(r.handlerMultipartFields ?? [])],
       handlerMultipartFiles: [...(r.handlerMultipartFiles ?? [])],
       responseStatus: r.redirect?.path ? null : (r.responseStatus ?? null),

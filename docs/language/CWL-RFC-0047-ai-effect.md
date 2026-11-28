@@ -1,6 +1,14 @@
 # CWL RFC 0047 — `ai` effect (declared model calls)
 
-**Status:** draft (2026-11-28). No parser/WebIR code yet. Builds on RFC 0046 value shapes.
+**Status:** parse + print + gold `42-ai-effect` landed (2026-11-28). Single-line form only; WebIR `ai.call` and Helix mappings not started. Builds on RFC 0046 value shapes.
+
+**Landed syntax** (a handler statement, not an `effects:` tag, because effect tags are comma-split and lowercased):
+
+```cwl
+ai model "support-bot" untrusted(message) tools(lookup_order, refund max=1) noleak(card_number, api_key);
+```
+
+Malformed clause → hole `ai-malformed`. Untrusted name not a declared query/body binding → hole `ai-untrusted-unbound:<name>`. Multi-line form is not yet supported.
 **Why:** AI-backed routes are the new attack surface (prompt injection, tool abuse, data leaks). A handler's model use must be *declared*, so any enforcer can check traffic against it. Same rule as 0046: declared only, never learned (Secure D3).
 
 ## Syntax (inside a route, beside other effects)

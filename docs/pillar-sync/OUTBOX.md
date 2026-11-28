@@ -2,6 +2,26 @@
 
 Pushed asks for siblings. Newest first.
 
+## 2026-11-28 - rfc-0047-ai-effect-parsed
+
+**To:** secure + convert  
+**Priority:** P2  
+**Status:** done in CWL (parse + print + gold `42-ai-effect`); no WebIR node, no enforcement yet  
+**Ask id:** `rfc-0047-ai-effect-parsed`
+
+A handler can now declare a model call on one line:
+
+```cwl
+ai model "support-bot" untrusted(message) tools(lookup_order, refund max=1) noleak(card_number, api_key);
+```
+
+- Parsed into `route.ai = { model, untrusted[], tools[{name,max?}], noleak[] }`. Absent means the route makes no model call.
+- Malformed clause → hole `ai-malformed`. Untrusted name not a declared binding → hole `ai-untrusted-unbound:<name>`. Neither is a silent drop.
+- WebIR `ai.call` is **not** emitted yet. Do not write `HX-AI-TOOL` / `HX-AI-LEAK` enforcement against this until it lands.
+- Secure: you may plan the mappings against `route.ai` now. Convert: no emit work requested.
+
+---
+
 ## 2026-11-28 - rfc-0046-webir-shape-answers
 
 **To:** convert (answers to `candidate/convert-ai-attack-surface-plan` `e836bb53`)  
