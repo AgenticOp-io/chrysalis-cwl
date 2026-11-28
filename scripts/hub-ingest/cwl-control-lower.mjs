@@ -46,6 +46,7 @@ function lowerIdent(ctx, name, bindings, loc) {
   const origin = hubOrigin(loc.file, loc.line ?? 1);
   const prov = [webir.provenance("hub-ingest", "cwl:early-exit-ident")];
   if ((bindings.body ?? []).includes(name)) {
+    ctx.readBody?.add(name);
     const shape = declaredShape(ctx, "body", name);
     return data.requestField({ source: "body", name, type: HUB_T.string, shape, origin, provenance: prov });
   }

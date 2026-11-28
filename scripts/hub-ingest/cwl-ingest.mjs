@@ -154,6 +154,7 @@ function lowerObjectEntriesBody(ctx, entries, loc) {
     }
     if (value.kind === "bodyParam" && value.name) {
       const name = String(value.name);
+      ctx.readBody?.add(name);
       const files = ctx.multipartFiles ?? [];
       const fields = ctx.multipartFields ?? [];
       const locator = files.includes(name)
@@ -312,6 +313,7 @@ export function liftCwlFileToWebir(opts) {
     ctx.multipartFields = r.handlerMultipartFields ?? [];
     ctx.multipartFiles = r.handlerMultipartFiles ?? [];
     ctx.valueShapes = r.valueShapes;
+    ctx.readBody = new Set();
     const htmlRepeats = Array.isArray(r.htmlRepeats) ? r.htmlRepeats : [];
     const htmlBindings = {
       path: r.handlerPathParams ?? [],
@@ -576,6 +578,28 @@ export function liftCwlFileToWebir(opts) {
         type: HUB_T.unknown,
         origin: hubOrigin(file, r.line ?? 1),
         provenance: [webir.provenance("hub-ingest", "cwl:page-islands")],
+      });
+    }
+    // RFC-0046: a declared body shape must reach WebIR even if the handler never reads the field.
+    const unreadBody = Object.keys(r.valueShapes?.body ?? {}).filter((n) => !ctx.readBody.has(n));
+    if (unreadBody.length > 0 && valueId) {
+      valueId = data.block({
+        statements: [
+          ...unreadBody.map((name) =>
+            data.requestField({
+              source: "body",
+              name,
+              type: HUB_T.string,
+              shape: declaredShape(ctx, "body", name),
+              origin: hubOrigin(file, r.line ?? 1),
+              provenance: [webir.provenance("hub-ingest", "cwl:body-declared")],
+            }),
+          ),
+          valueId,
+        ],
+        type: HUB_T.unknown,
+        origin: hubOrigin(file, r.line ?? 1),
+        provenance: [webir.provenance("hub-ingest", "cwl:body-declared")],
       });
     }
     valueId = wrapCwlDbOps({ data, webir, file }, valueId, r.dbOps ?? [], loc, parsed.engine ?? null);

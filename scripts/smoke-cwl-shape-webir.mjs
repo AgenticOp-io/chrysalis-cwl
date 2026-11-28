@@ -44,10 +44,12 @@ function collectFields(v, out) {
 }
 
 const fields = collectFields(snapshot, new Map());
-assert.equal(fields.size, 3, `expected 3 query request.field nodes, got ${fields.size}`);
+assert.equal(fields.size, 4, `expected 3 query + 1 body request.field nodes, got ${fields.size}`);
 assert.deepEqual(fields.get("query:q")?.shape, { kind: "string", max: 80, pattern: "^[\\w ]+$" });
 assert.deepEqual(fields.get("query:page")?.shape, { kind: "int", min: 1, max: 500 });
 assert.equal(fields.get("query:sort")?.shape?.kind, "enum");
-// Known gap: /signup never reads `email`, so no body request.field exists to carry its shape.
+// /signup never reads `email`; the declared shape must still reach WebIR.
+assert.equal(fields.get("body:email")?.shape?.kind, "string");
+assert.equal(fields.get("body:email")?.shape?.max, 254);
 
 console.log("smoke:cwl-shape-webir OK");
