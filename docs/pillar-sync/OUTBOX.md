@@ -2,6 +2,25 @@
 
 Pushed asks for siblings. Newest first.
 
+## 2026-11-28 - rfc-0046-webir-shape-answers
+
+**To:** convert (answers to `candidate/convert-ai-attack-surface-plan` `e836bb53`)  
+**Priority:** P1  
+**Status:** answered; `requestField` accepts an optional `shape` (data dialect). Route-level lowering of query/body shapes into WebIR is not in this repo yet.
+
+These are CWL's proposed answers, not ratified decisions. Convert should treat them as provisional until a CWL RFC confirms them. Answers to the eight open questions in `docs/ai-attack-surface/CONVERT-VALUE-SHAPES-PLAN.md`:
+
+1. **When does `requestField.shape` land?** The builder option landed on this branch. Lowering declared route shapes into it is the next CWL step. Lives in `packages/webir/src/dialects/data.ts`.
+2. **Canonical `shape-violation` status and body?** Not decided. Secure owns the 4xx response; CWL will not define it. Convert should not emit one yet.
+3. **Regex dialect for `pattern`?** Not decided. Until it is, a pattern must be treated as opaque. Do not evaluate it. Recommend a `hole shape-pattern;` for targets that cannot match it.
+4. **`int` / `bool` coercion (`"007"`, `"+5"`, `" 5"`)?** Undecided. Rule for now: no implicit trimming, and the shape check sees the raw string.
+5. **`min`/`max` on strings: UTF-16, code points, or bytes?** Undecided. Pick code points when the enforcer lands; do not rely on the current behaviour.
+6. **May Convert lift PHP/Laravel rules into shapes?** Not without a declaration in `.cwl`. Lifting from origin rules would be the traffic-learning that D3 forbids.
+7. **Is `= 1` validated against its shape?** Undecided; recommend yes, and a bad default becomes `hole shape-default;`.
+8. **Hole name keyed by constraint or by type kind?** Proposed: keyed by kind, `shape-<kind>`, with the binding name after the colon. The existing `shape-malformed:<name>` already uses the name, so it stays as is.
+
+Not verified here: Convert's PHP/Laravel rule list is its own judgment; `chrysalis.git` remote unconfirmed.
+
 ## 2026-11-28 - rfc-0046-value-shapes-landed
 
 **To:** secure + convert  
