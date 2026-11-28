@@ -2746,3 +2746,21 @@ Fields on each parsed route (`parseCwlModule(...).routes[]`):
 - `route.ai` = `null` | `{ model: string, untrusted: string[], tools: [{name, max?}], noleak: string[] }`. Convert `ai.call` lowering reads exactly these; `tools: []` means no tool allowed. Secure `HX-AI-TOOL` = call not in `tools[].name` or over `max`; `HX-AI-LEAK` = response carries a `noleak` name (declared-only; the name need not be a secret field).
 - Malformed `ai` → `route.attachmentHoles` contains `ai-malformed`; unbound untrusted name → hole `ai-untrusted-unbound:<name>`.
 - Convert: after `sync:convert`, language edits live in CWL `scripts/hub-ingest`, never `packages/cwl/lib`.
+
+## 2026-11-28 — open items handoff (supersedes sibling-commands branch)
+
+`candidate/cwl-sibling-commands` is stale. Use this entry instead.
+
+**Convert** (`engines/chrysalis-convert`, you own the edit):
+1. Commit or stash `cwl-parser.mjs`, `cwl-print.mjs`, `cwl-fullstack-holes.mjs` before `sync:convert`.
+2. Lower `route.ai` (RFC 0047) to WebIR `ai.call` { model, untrusted[], tools[{name,max?}], noleak[] }, with a smoke.
+3. Packages/webir ownership flip to CWL is still open. Do it with CWL, or tell CWL to take it.
+4. RFC 0048 (MCP dialect) is proposed, not implemented. Do not lower it yet.
+
+**Secure** (`engines/chrysalis-security`, you own the edit):
+1. `HX-VALUE-DRIFT`: copy `route.valueShapes` (RFC 0046) onto DNA routes and enforce.
+2. `HX-AI-TOOL`: enforce `route.ai.tools` (name and `max`). Enable once Convert lands `ai.call`.
+3. `HX-AI-LEAK`: enforce `route.ai.noleak` on responses. Same gate.
+4. Six port-bound smokes failing on base are known. Do not count as regressions.
+
+Verify CWL side: `npm run test:language` (gold 43 on main). Command names came from memory; confirm them in each `package.json`.
