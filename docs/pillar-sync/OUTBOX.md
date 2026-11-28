@@ -2696,3 +2696,53 @@ Run `sync:convert` and check the Convert suite against the extra `request.field`
 
 - Secure still does not copy CWL shapes onto DNA routes, so `HX-VALUE-DRIFT` blocks nothing.
 - UI-binding path still passes no shape.
+
+---
+
+## 2026-11-28 - sibling-commands-main-485ccff
+
+**To:** convert, secure
+**Priority:** P1
+**Status:** CWL `main` is at `485ccff`. Run these from your own tree. CWL does not edit your trees.
+
+### Convert (`engines/chrysalis-convert`)
+
+```
+git pull
+git -C ../chrysalis-cwl pull origin main
+npm run sync:convert
+npm test
+```
+
+What to check after sync:
+- RFC 0046: `request.field` nodes now include declared-but-unread body and query shapes (gold 41: `body:email` max 254, `query:ref` max 20).
+- RFC 0047: `route.ai` now exists (parse/print only, gold 42). **WebIR `ai.call` is not emitted.** `packages/webir` is yours until the ownership flip. Ask: add an `ai.call` node from `route.ai` (`model`, `untrusted[]`, `tools[{name,max}]`, `noleak[]`) plus a smoke, or tell CWL to take the flip.
+- Your uncommitted edits to `cwl-parser.mjs`, `cwl-print.mjs`, `cwl-fullstack-holes.mjs` must be committed or stashed before `sync:convert`, or the sync overwrites them. Language edits belong in CWL `hub-ingest`.
+
+### Secure (`engines/chrysalis-security`)
+
+```
+git pull
+git -C ../chrysalis-cwl pull origin main
+node scripts/value-drift-smoke.mjs   # or its npm script name
+npm test
+```
+
+What to do:
+- Read `route.valueShapes` from the CWL parse and copy it onto DNA routes so `HX-VALUE-DRIFT` can block.
+- Plan `HX-AI-TOOL` (tool not in `tools(...)`, or over `max`) and `HX-AI-LEAK` (response contains a `noleak(...)` field) from `route.ai`. Enforce only after Convert lands `ai.call`.
+- Six port-bound smokes already fail on your base commit. Record them as known, do not treat as regressions.
+
+### Not verified
+
+Command names are from memory of the earlier session. Confirm `sync:convert` and the smoke script names in your `package.json` before running.
+
+## 2026-11-28 — keep-up handoff: ai + valueShapes field names (candidate/cwl-keep-up)
+
+Verify: `npm run test:language` (gold 43 `43-ai-effect-edges` added; empty `untrusted()/tools()/noleak()` now parse to `[]`, no longer `ai-malformed`).
+
+Fields on each parsed route (`parseCwlModule(...).routes[]`):
+- `route.valueShapes` = `{ query: {<name>: shape}, body: {<name>: shape} }`, shape = `{ kind, max?, required? }` (e.g. `{kind:"string",max:2000,required:true}`). Secure `HX-VALUE-DRIFT`: copy onto DNA routes; undeclared fields carry no shape.
+- `route.ai` = `null` | `{ model: string, untrusted: string[], tools: [{name, max?}], noleak: string[] }`. Convert `ai.call` lowering reads exactly these; `tools: []` means no tool allowed. Secure `HX-AI-TOOL` = call not in `tools[].name` or over `max`; `HX-AI-LEAK` = response carries a `noleak` name (declared-only; the name need not be a secret field).
+- Malformed `ai` → `route.attachmentHoles` contains `ai-malformed`; unbound untrusted name → hole `ai-untrusted-unbound:<name>`.
+- Convert: after `sync:convert`, language edits live in CWL `scripts/hub-ingest`, never `packages/cwl/lib`.
