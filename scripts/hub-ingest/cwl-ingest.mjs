@@ -10,7 +10,7 @@ import { liftCwlModuleMiddlewareToWebir } from "./hub-cwl-middleware.mjs";
 import { liftCwlAuthPresetsToWebir } from "./hub-cwl-auth-presets.mjs";
 import { cwlEffectsToWebir, wrapCwlCookiePurposes, wrapCwlExecutableEffects } from "./hub-cwl-effects.mjs";
 import { cwlPathParamsForWebir, extractPathParamsFromCwlPath } from "./hub-cwl-path-params.mjs";
-import { appendForeachBindings, wrapWithEarlyGuards } from "./cwl-control-lower.mjs";
+import { appendForeachBindings, declaredShape, wrapWithEarlyGuards } from "./cwl-control-lower.mjs";
 import { printCwlDbTarget } from "./cwl-db.mjs";
 
 /**
@@ -86,6 +86,7 @@ function lowerCwlParamField(ctx, source, value, origin) {
     source,
     name: value.name,
     type: HUB_T.string,
+    shape: source === "query" ? declaredShape(ctx, "query", value.name) : undefined,
     origin,
     provenance: [webir.provenance("hub-ingest", `cwl:${source}-param`)],
   });
@@ -165,6 +166,7 @@ function lowerObjectEntriesBody(ctx, entries, loc) {
           source: "body",
           name,
           type: HUB_T.string,
+          shape: declaredShape(ctx, "body", name),
           origin,
           provenance: [webir.provenance("hub-ingest", locator)],
         }),
@@ -309,6 +311,7 @@ export function liftCwlFileToWebir(opts) {
     const loc = { file, line: r.line };
     ctx.multipartFields = r.handlerMultipartFields ?? [];
     ctx.multipartFiles = r.handlerMultipartFiles ?? [];
+    ctx.valueShapes = r.valueShapes;
     const htmlRepeats = Array.isArray(r.htmlRepeats) ? r.htmlRepeats : [];
     const htmlBindings = {
       path: r.handlerPathParams ?? [],

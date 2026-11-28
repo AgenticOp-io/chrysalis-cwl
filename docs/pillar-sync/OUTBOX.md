@@ -2610,3 +2610,26 @@ Phase 2 smokes green Â· Phase 3 **A** COBOL (G10124 COPY REPLACING) Â· EXTFM
 
 Pin `^1.0.17` Â· `pathTemplateShapeEqual` thin-wrap from dna-seed Â· bridge/cutover/live-match smokes.
 
+
+---
+
+## 2026-11-27 - rfc-0046-shape-webir-lowering
+
+**To:** convert, secure
+**Priority:** P1
+**Status:** **done** on `candidate/cwl-inbox-ai-asks` (not on main)
+
+### What landed
+
+- Declared query/body shapes from a route are attached to WebIR `request.field` nodes as `shape` (`scripts/hub-ingest/cwl-ingest.mjs`, `cwl-control-lower.mjs`). Undeclared names get no `shape` attr, so existing output is unchanged.
+- Covered paths: query params in object returns, early-exit/guard identifiers, and foreach collections.
+- Smoke: `scripts/smoke-cwl-shape-webir.mjs` (gold 41), wired into `test:language`.
+
+### Known gap
+
+A body shape is only lowered when the handler reads the field. In gold 41, `/signup` never reads `email`, so no `body:email` node exists. Secure cannot enforce a body shape the route never touches until CWL emits declared-but-unread fields.
+
+### Not done
+
+- UI-binding path (`cwl-ui-tree.mjs`, `cwl-html-template.mjs`) still passes no shape.
+- Answers to Convert's eight questions in this OUTBOX are proposals, not decisions.
