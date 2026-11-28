@@ -35,18 +35,28 @@ function splitTopLevel(expr, sep) {
  * @param {{ path?: string[], query?: string[], body?: string[], header?: string[], cookie?: string[] }} bindings
  * @param {{ file: string, line?: number }} loc
  */
+/** RFC 0046: the declared shape for a query/body name on the current route; undefined when undeclared. */
+export function declaredShape(ctx, bucket, name) {
+  const shapes = ctx.valueShapes?.[bucket];
+  return shapes && Object.prototype.hasOwnProperty.call(shapes, name) ? shapes[name] : undefined;
+}
+
 function lowerIdent(ctx, name, bindings, loc) {
   const { data, webir } = ctx;
   const origin = hubOrigin(loc.file, loc.line ?? 1);
   const prov = [webir.provenance("hub-ingest", "cwl:early-exit-ident")];
   if ((bindings.body ?? []).includes(name)) {
-    return data.requestField({ source: "body", name, type: HUB_T.string, origin, provenance: prov });
+    ctx.readBody?.add(name);
+    const shape = declaredShape(ctx, "body", name);
+    return data.requestField({ source: "body", name, type: HUB_T.string, shape, origin, provenance: prov });
   }
   if ((bindings.path ?? []).includes(name)) {
     return data.requestField({ source: "path", name, type: HUB_T.string, origin, provenance: prov });
   }
   if ((bindings.query ?? []).includes(name)) {
-    return data.requestField({ source: "query", name, type: HUB_T.string, origin, provenance: prov });
+    ctx.readQuery?.add(name);
+    const shape = declaredShape(ctx, "query", name);
+    return data.requestField({ source: "query", name, type: HUB_T.string, shape, origin, provenance: prov });
   }
   if ((bindings.header ?? []).includes(name)) {
     return data.requestField({ source: "header", name, type: HUB_T.string, origin, provenance: prov });

@@ -7,6 +7,8 @@ CWL reads this on coordinator ticks. Tip bumps only for **contract gaps**.
 
 | When | From | Note |
 | --- | --- | --- |
+| 2026-11-27 | cwl | **Secure: AI attack-surface plan intake** — read OUTBOX `ai-attack-surface-plan` and RFC 0046; no code yet; write a plan for `HX-VALUE-DRIFT` and turning declared auth/CSRF into blocks; D3 (declared rate limits) needs user confirmation first. Ask id `ai-attack-surface-plan-secure`. |
+| 2026-11-27 | cwl | **Convert: AI attack-surface plan intake** — read OUTBOX `ai-attack-surface-plan`; no code yet; plan the MCP-server peel and the emitted-app-matches-.cwl check, with deps on RFC 0046/0047/0048. Do not touch untracked files in the convert tree. Ask id `ai-attack-surface-plan-convert`. |
 | 2026-10-06 | parent (site SoR) | **Public site docs build** — tip pins / papers / golds lag language tip **1.0.84**. Live still cites **1.0.80** · golds through **86**. Need genome refresh for tips **1.0.79–1.0.84**, RFCs **0035–0041**, golds **87–93**. [`INBOX-SITE-DOCS-BUILD.md`](./INBOX-SITE-DOCS-BUILD.md) · ask `site-docs-build-1.0.84` |
 
 

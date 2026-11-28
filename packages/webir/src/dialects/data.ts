@@ -25,6 +25,8 @@ export interface Builders {
     source: "query" | "body" | "path" | "header" | "cookie";
     name: string;
     type: WebIRType;
+    /** RFC 0046 declared shape `{kind, min?, max?, pattern?, enum?, required?}`; omitted = undeclared. */
+    shape?: Readonly<Record<string, unknown>>;
     origin: Locator;
     provenance?: ReadonlyArray<Provenance>;
   }): NodeId;
@@ -138,14 +140,14 @@ export function builders(m: ModuleBuilder): Builders {
         provenance: prov ?? [provenance("php-ast", origin, `param ${name}`)],
       });
     },
-    requestField({ source, name, type, origin, provenance: prov }) {
+    requestField({ source, name, type, shape, origin, provenance: prov }) {
       return m.node({
         dialect: DIALECT,
         op: "request.field",
         type,
         effects: [],
         operands: [],
-        attrs: { source, name },
+        attrs: shape === undefined ? { source, name } : { source, name, shape },
         origin,
         provenance: prov ?? [provenance("php-ast", origin, `$_${source.toUpperCase()}['${name}']`)],
       });

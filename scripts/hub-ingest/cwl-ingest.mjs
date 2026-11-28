@@ -10,7 +10,7 @@ import { liftCwlModuleMiddlewareToWebir } from "./hub-cwl-middleware.mjs";
 import { liftCwlAuthPresetsToWebir } from "./hub-cwl-auth-presets.mjs";
 import { cwlEffectsToWebir, wrapCwlCookiePurposes, wrapCwlExecutableEffects } from "./hub-cwl-effects.mjs";
 import { cwlPathParamsForWebir, extractPathParamsFromCwlPath } from "./hub-cwl-path-params.mjs";
-import { appendForeachBindings, wrapWithEarlyGuards } from "./cwl-control-lower.mjs";
+import { appendForeachBindings, declaredShape, wrapWithEarlyGuards } from "./cwl-control-lower.mjs";
 import { printCwlDbTarget } from "./cwl-db.mjs";
 
 /**
@@ -82,10 +82,12 @@ export function canCwlIngest(language, ext) {
  */
 function lowerCwlParamField(ctx, source, value, origin) {
   const { data, webir } = ctx;
+  if (source === "query") ctx.readQuery?.add(value.name);
   const field = data.requestField({
     source,
     name: value.name,
     type: HUB_T.string,
+    shape: source === "query" ? declaredShape(ctx, "query", value.name) : undefined,
     origin,
     provenance: [webir.provenance("hub-ingest", `cwl:${source}-param`)],
   });
@@ -153,6 +155,7 @@ function lowerObjectEntriesBody(ctx, entries, loc) {
     }
     if (value.kind === "bodyParam" && value.name) {
       const name = String(value.name);
+      ctx.readBody?.add(name);
       const files = ctx.multipartFiles ?? [];
       const fields = ctx.multipartFields ?? [];
       const locator = files.includes(name)
@@ -165,6 +168,7 @@ function lowerObjectEntriesBody(ctx, entries, loc) {
           source: "body",
           name,
           type: HUB_T.string,
+          shape: declaredShape(ctx, "body", name),
           origin,
           provenance: [webir.provenance("hub-ingest", locator)],
         }),
@@ -309,6 +313,9 @@ export function liftCwlFileToWebir(opts) {
     const loc = { file, line: r.line };
     ctx.multipartFields = r.handlerMultipartFields ?? [];
     ctx.multipartFiles = r.handlerMultipartFiles ?? [];
+    ctx.valueShapes = r.valueShapes;
+    ctx.readBody = new Set();
+    ctx.readQuery = new Set();
     const htmlRepeats = Array.isArray(r.htmlRepeats) ? r.htmlRepeats : [];
     const htmlBindings = {
       path: r.handlerPathParams ?? [],
@@ -573,6 +580,32 @@ export function liftCwlFileToWebir(opts) {
         type: HUB_T.unknown,
         origin: hubOrigin(file, r.line ?? 1),
         provenance: [webir.provenance("hub-ingest", "cwl:page-islands")],
+      });
+    }
+    // RFC-0046: a declared body shape must reach WebIR even if the handler never reads the field.
+    // RFC-0046: a declared query/body shape must reach WebIR even if the handler never reads the field.
+    const unread = [
+      ...Object.keys(r.valueShapes?.query ?? {}).filter((n) => !ctx.readQuery.has(n)).map((name) => ["query", name]),
+      ...Object.keys(r.valueShapes?.body ?? {}).filter((n) => !ctx.readBody.has(n)).map((name) => ["body", name]),
+    ];
+    if (unread.length > 0 && valueId) {
+      valueId = data.block({
+        statements: [
+          ...unread.map(([source, name]) =>
+            data.requestField({
+              source,
+              name,
+              type: HUB_T.string,
+              shape: declaredShape(ctx, source, name),
+              origin: hubOrigin(file, r.line ?? 1),
+              provenance: [webir.provenance("hub-ingest", `cwl:${source}-declared`)],
+            }),
+          ),
+          valueId,
+        ],
+        type: HUB_T.unknown,
+        origin: hubOrigin(file, r.line ?? 1),
+        provenance: [webir.provenance("hub-ingest", "cwl:value-declared")],
       });
     }
     valueId = wrapCwlDbOps({ data, webir, file }, valueId, r.dbOps ?? [], loc, parsed.engine ?? null);

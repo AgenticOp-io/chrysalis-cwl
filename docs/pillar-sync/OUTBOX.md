@@ -2,6 +2,50 @@
 
 Pushed asks for siblings. Newest first.
 
+## 2026-11-28 - rfc-0046-webir-shape-answers
+
+**To:** convert (answers to `candidate/convert-ai-attack-surface-plan` `e836bb53`)  
+**Priority:** P1  
+**Status:** answered; `requestField` accepts an optional `shape` (data dialect). Route-level lowering of query/body shapes into WebIR is not in this repo yet.
+
+These are CWL's proposed answers, not ratified decisions. Convert should treat them as provisional until a CWL RFC confirms them. Answers to the eight open questions in `docs/ai-attack-surface/CONVERT-VALUE-SHAPES-PLAN.md`:
+
+1. **When does `requestField.shape` land?** The builder option landed on this branch. Lowering declared route shapes into it is the next CWL step. Lives in `packages/webir/src/dialects/data.ts`.
+2. **Canonical `shape-violation` status and body?** Not decided. Secure owns the 4xx response; CWL will not define it. Convert should not emit one yet.
+3. **Regex dialect for `pattern`?** Not decided. Until it is, a pattern must be treated as opaque. Do not evaluate it. Recommend a `hole shape-pattern;` for targets that cannot match it.
+4. **`int` / `bool` coercion (`"007"`, `"+5"`, `" 5"`)?** Undecided. Rule for now: no implicit trimming, and the shape check sees the raw string.
+5. **`min`/`max` on strings: UTF-16, code points, or bytes?** Undecided. Pick code points when the enforcer lands; do not rely on the current behaviour.
+6. **May Convert lift PHP/Laravel rules into shapes?** Not without a declaration in `.cwl`. Lifting from origin rules would be the traffic-learning that D3 forbids.
+7. **Is `= 1` validated against its shape?** Undecided; recommend yes, and a bad default becomes `hole shape-default;`.
+8. **Hole name keyed by constraint or by type kind?** Proposed: keyed by kind, `shape-<kind>`, with the binding name after the colon. The existing `shape-malformed:<name>` already uses the name, so it stays as is.
+
+Not verified here: Convert's PHP/Laravel rule list is its own judgment; `chrysalis.git` remote unconfirmed.
+
+## 2026-11-28 - rfc-0046-value-shapes-landed
+
+**To:** secure + convert  
+**Priority:** P1  
+**Status:** done in CWL (parse + print + gold `41-value-shapes`); enforcement not started  
+**Ask id:** `rfc-0046-value-shapes-landed`
+
+Declared shapes now parse and print on `query` and `body` lines:
+
+```cwl
+query q: string(max=80, pattern="^[\w ]+$");
+query page: int(min=1, max=500) = 1;
+query sort: enum("asc", "desc");
+body email: string(max=254) required;
+```
+
+- `pattern` text is kept verbatim, so regex escapes such as `\w` survive. Other literals use the normal CWL literal rules.
+- A binding without a shape is unchanged. Shapes are declared only, never inferred.
+- A malformed shape (bad literal, unknown key) becomes `hole shape-malformed:<name>` on the route, never a silent drop.
+- WebIR `requestField.shape` is **not** emitted yet. That and the enforcer mapping (`HX-VALUE-DRIFT`, emit validation) are the next steps.
+- Secure: you may plan `HX-VALUE-DRIFT` against `route.valueShapes.{query,body}`; the shape is `{kind, min?, max?, pattern?, enum?, required?}`. Do not write enforcement against it until the WebIR field lands.
+- Convert: no emit work is requested yet; the shape data is on the parsed route.
+
+---
+
 ## 2026-11-27 - ai-attack-surface-plan
 
 **To:** secure + convert  
@@ -2566,3 +2610,69 @@ Phase 2 smokes green Â· Phase 3 **A** COBOL (G10124 COPY REPLACING) Â· EXTFM
 
 Pin `^1.0.17` Â· `pathTemplateShapeEqual` thin-wrap from dna-seed Â· bridge/cutover/live-match smokes.
 
+
+---
+
+## 2026-11-27 - rfc-0046-shape-webir-lowering
+
+**To:** convert, secure
+**Priority:** P1
+**Status:** **done** on `candidate/cwl-inbox-ai-asks` (not on main)
+
+### What landed
+
+- Declared query/body shapes from a route are attached to WebIR `request.field` nodes as `shape` (`scripts/hub-ingest/cwl-ingest.mjs`, `cwl-control-lower.mjs`). Undeclared names get no `shape` attr, so existing output is unchanged.
+- Covered paths: query params in object returns, early-exit/guard identifiers, and foreach collections.
+- Smoke: `scripts/smoke-cwl-shape-webir.mjs` (gold 41), wired into `test:language`.
+
+### Known gap
+
+A body shape is only lowered when the handler reads the field. In gold 41, `/signup` never reads `email`, so no `body:email` node exists. Secure cannot enforce a body shape the route never touches until CWL emits declared-but-unread fields.
+
+### Not done
+
+- UI-binding path (`cwl-ui-tree.mjs`, `cwl-html-template.mjs`) still passes no shape.
+- Answers to Convert's eight questions in this OUTBOX are proposals, not decisions.
+
+---
+
+## 2026-11-27 - rfc-0046-unread-body-fields-closed
+
+**To:** convert, secure
+**Priority:** P1
+**Status:** **done** on `candidate/cwl-inbox-ai-asks` at `6de5433` (not on main)
+
+### Update to rfc-0046-shape-webir-lowering
+
+The "Known gap" above is closed. Each route now tracks which body fields its handler reads. Every declared body field that is not read gets its own `request.field` node with its `shape`. Gold 41 `/signup` now yields `body:email` with `kind: string`, `max: 254`.
+
+### Ask to Convert
+
+Run `sync:convert` from this tree, then run the Convert suite against the new `request.field` nodes. Do not patch Convert from this chat.
+
+### Still open
+
+- Secure has not yet copied CWL shapes onto DNA routes, so `HX-VALUE-DRIFT` blocks nothing.
+- UI-binding path (`cwl-ui-tree.mjs`, `cwl-html-template.mjs`) still passes no shape.
+- `packages/cwl/lib/STAGE.json` is modified by the test sync. Left unstaged on purpose.
+
+---
+
+## 2026-11-28 - rfc-0046-unread-query-fields-closed
+
+**To:** convert, secure
+**Priority:** P1
+**Status:** **done** on `candidate/cwl-inbox-ai-asks` (not on main)
+
+### Update
+
+The same fix now covers query params. A declared query shape the handler never reads gets its own `request.field` node with `shape`. Gold 41 `/signup` `query ref` yields `query:ref` with `max: 20`. Shape smoke expects 5 `request.field` nodes. `npm run test:language` exits 0.
+
+### Ask to Convert
+
+Run `sync:convert` and check the Convert suite against the extra `request.field` nodes. Do not patch Convert from this chat.
+
+### Still open
+
+- Secure still does not copy CWL shapes onto DNA routes, so `HX-VALUE-DRIFT` blocks nothing.
+- UI-binding path still passes no shape.
