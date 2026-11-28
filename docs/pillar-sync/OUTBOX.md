@@ -2764,3 +2764,21 @@ Fields on each parsed route (`parseCwlModule(...).routes[]`):
 4. Six port-bound smokes failing on base are known. Do not count as regressions.
 
 Verify CWL side: `npm run test:language` (gold 43 on main). Command names came from memory; confirm them in each `package.json`.
+
+## 2026-11-28 — MCP dialect parse/print + hole catalog (candidate/cwl-open-items)
+
+Verify: `npm run test:language` (gold 44 `44-mcp-dialect`; `test:cwl-mcp-holes` gate for `mcp-tool-duplicate` and `ai-tool-unknown`; all ai/mcp holes now catalogued in `cwl-fullstack-holes.mjs`).
+
+Syntax (RFC 0048): `mcp server "id" { tool name(p: string(max=20) required) -> json; }`. Parameter shapes reuse RFC 0046 (`string|int|bool|enum`).
+
+Fields on parsed module: `module.mcpServers[]` = `{ id, tools: [{name, params, ...}], holes }`. Route `ai.tools[]` names are resolved against these.
+
+Holes: `mcp-malformed`, `mcp-tool-duplicate:<server>/<name>`, `ai-tool-unknown:<name>` (only checked once at least one mcp server is declared; plain `ai tools(...)` in gold 42 is unaffected).
+
+**Convert** (`engines/chrysalis-convert`, you own the edit):
+1. Do NOT lower `mcp server` to WebIR yet. Lowering waits on `ai.call` (RFC 0047) landing first, then the `packages/webir` ownership flip.
+2. Run `sync:convert` from CWL after pulling. Confirm the script name in `package.json` first.
+3. Once `ai.call` lands, treat each mcp tool as a route (JSON-RPC method plus parameter shapes).
+
+**Secure** (`engines/chrysalis-security`, you own the edit):
+1. Allowlist for MCP traffic (`HX-AI-TOOL` applied to MCP calls) can read `mcpServers[].tools[]` once Convert emits it. Do not build it until then.
