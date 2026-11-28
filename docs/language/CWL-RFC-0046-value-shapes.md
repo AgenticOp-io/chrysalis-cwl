@@ -34,4 +34,4 @@ Nested/array shapes, cross-field rules, custom validators, coercion beyond int/b
 
 ## Follow-on RFCs (queued)
 
-0047 `ai` effect (model call, allowed tools, untrusted inputs, no-leak outputs) · 0048 MCP dialect (tools as routes).
+0047 `ai` effect: drafted (CWL-RFC-0047-ai-effect.md) · 0048 MCP dialect (tools as routes).
