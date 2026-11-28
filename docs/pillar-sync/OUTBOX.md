@@ -2633,3 +2633,25 @@ A body shape is only lowered when the handler reads the field. In gold 41, `/sig
 
 - UI-binding path (`cwl-ui-tree.mjs`, `cwl-html-template.mjs`) still passes no shape.
 - Answers to Convert's eight questions in this OUTBOX are proposals, not decisions.
+
+---
+
+## 2026-11-27 - rfc-0046-unread-body-fields-closed
+
+**To:** convert, secure
+**Priority:** P1
+**Status:** **done** on `candidate/cwl-inbox-ai-asks` at `6de5433` (not on main)
+
+### Update to rfc-0046-shape-webir-lowering
+
+The "Known gap" above is closed. Each route now tracks which body fields its handler reads. Every declared body field that is not read gets its own `request.field` node with its `shape`. Gold 41 `/signup` now yields `body:email` with `kind: string`, `max: 254`.
+
+### Ask to Convert
+
+Run `sync:convert` from this tree, then run the Convert suite against the new `request.field` nodes. Do not patch Convert from this chat.
+
+### Still open
+
+- Secure has not yet copied CWL shapes onto DNA routes, so `HX-VALUE-DRIFT` blocks nothing.
+- UI-binding path (`cwl-ui-tree.mjs`, `cwl-html-template.mjs`) still passes no shape.
+- `packages/cwl/lib/STAGE.json` is modified by the test sync. Left unstaged on purpose.
