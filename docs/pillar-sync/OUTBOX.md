@@ -2655,3 +2655,24 @@ Run `sync:convert` from this tree, then run the Convert suite against the new `r
 - Secure has not yet copied CWL shapes onto DNA routes, so `HX-VALUE-DRIFT` blocks nothing.
 - UI-binding path (`cwl-ui-tree.mjs`, `cwl-html-template.mjs`) still passes no shape.
 - `packages/cwl/lib/STAGE.json` is modified by the test sync. Left unstaged on purpose.
+
+---
+
+## 2026-11-28 - rfc-0046-unread-query-fields-closed
+
+**To:** convert, secure
+**Priority:** P1
+**Status:** **done** on `candidate/cwl-inbox-ai-asks` (not on main)
+
+### Update
+
+The same fix now covers query params. A declared query shape the handler never reads gets its own `request.field` node with `shape`. Gold 41 `/signup` `query ref` yields `query:ref` with `max: 20`. Shape smoke expects 5 `request.field` nodes. `npm run test:language` exits 0.
+
+### Ask to Convert
+
+Run `sync:convert` and check the Convert suite against the extra `request.field` nodes. Do not patch Convert from this chat.
+
+### Still open
+
+- Secure still does not copy CWL shapes onto DNA routes, so `HX-VALUE-DRIFT` blocks nothing.
+- UI-binding path still passes no shape.

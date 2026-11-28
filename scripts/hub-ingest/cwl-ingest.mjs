@@ -82,6 +82,7 @@ export function canCwlIngest(language, ext) {
  */
 function lowerCwlParamField(ctx, source, value, origin) {
   const { data, webir } = ctx;
+  if (source === "query") ctx.readQuery?.add(value.name);
   const field = data.requestField({
     source,
     name: value.name,
@@ -314,6 +315,7 @@ export function liftCwlFileToWebir(opts) {
     ctx.multipartFiles = r.handlerMultipartFiles ?? [];
     ctx.valueShapes = r.valueShapes;
     ctx.readBody = new Set();
+    ctx.readQuery = new Set();
     const htmlRepeats = Array.isArray(r.htmlRepeats) ? r.htmlRepeats : [];
     const htmlBindings = {
       path: r.handlerPathParams ?? [],
@@ -581,25 +583,29 @@ export function liftCwlFileToWebir(opts) {
       });
     }
     // RFC-0046: a declared body shape must reach WebIR even if the handler never reads the field.
-    const unreadBody = Object.keys(r.valueShapes?.body ?? {}).filter((n) => !ctx.readBody.has(n));
-    if (unreadBody.length > 0 && valueId) {
+    // RFC-0046: a declared query/body shape must reach WebIR even if the handler never reads the field.
+    const unread = [
+      ...Object.keys(r.valueShapes?.query ?? {}).filter((n) => !ctx.readQuery.has(n)).map((name) => ["query", name]),
+      ...Object.keys(r.valueShapes?.body ?? {}).filter((n) => !ctx.readBody.has(n)).map((name) => ["body", name]),
+    ];
+    if (unread.length > 0 && valueId) {
       valueId = data.block({
         statements: [
-          ...unreadBody.map((name) =>
+          ...unread.map(([source, name]) =>
             data.requestField({
-              source: "body",
+              source,
               name,
               type: HUB_T.string,
-              shape: declaredShape(ctx, "body", name),
+              shape: declaredShape(ctx, source, name),
               origin: hubOrigin(file, r.line ?? 1),
-              provenance: [webir.provenance("hub-ingest", "cwl:body-declared")],
+              provenance: [webir.provenance("hub-ingest", `cwl:${source}-declared`)],
             }),
           ),
           valueId,
         ],
         type: HUB_T.unknown,
         origin: hubOrigin(file, r.line ?? 1),
-        provenance: [webir.provenance("hub-ingest", "cwl:body-declared")],
+        provenance: [webir.provenance("hub-ingest", "cwl:value-declared")],
       });
     }
     valueId = wrapCwlDbOps({ data, webir, file }, valueId, r.dbOps ?? [], loc, parsed.engine ?? null);

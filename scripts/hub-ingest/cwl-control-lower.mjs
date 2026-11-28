@@ -54,6 +54,7 @@ function lowerIdent(ctx, name, bindings, loc) {
     return data.requestField({ source: "path", name, type: HUB_T.string, origin, provenance: prov });
   }
   if ((bindings.query ?? []).includes(name)) {
+    ctx.readQuery?.add(name);
     const shape = declaredShape(ctx, "query", name);
     return data.requestField({ source: "query", name, type: HUB_T.string, shape, origin, provenance: prov });
   }

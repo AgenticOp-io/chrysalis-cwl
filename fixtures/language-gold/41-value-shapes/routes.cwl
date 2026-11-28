@@ -14,5 +14,6 @@ handler search {
 handler signup {
   effects: none;
   body email: string(max=254) required;
+  query ref: string(max=20);
   return { ok: true };
 }
