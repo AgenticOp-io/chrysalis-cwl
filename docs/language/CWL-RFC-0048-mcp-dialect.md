@@ -1,6 +1,6 @@
 # CWL RFC 0048 — MCP as a dialect (tools as routes)
 
-**Status:** proposed (2026-11-28). Syntax and rules only; no parser, print, or gold yet. Builds on RFC 0046 (value shapes) and RFC 0047 (`ai` effect, `tools(...)` allowlist).
+**Status:** parse + print landed (2026-11-28, gold 44). Lowering to WebIR routes not yet. Real syntax uses `tool name(p: string(max=20) required) -> json;` (types `string|int|bool|enum`, per RFC 0046), not the draft `number`. Builds on RFC 0046 (value shapes) and RFC 0047 (`ai` effect, `tools(...)` allowlist).
 
 **Why:** An MCP server is a set of JSON-RPC methods with parameter shapes, which is the same shape as a CWL route with bindings. Declaring each MCP tool as a route lets the same allowlist and shape checks (Secure `HX-VALUE-DRIFT`, `HX-AI-TOOL`) cover agent-to-tool traffic. Poisoned or hijacked tools become visible as undeclared methods. Declared only, never learned (Secure D3).
 

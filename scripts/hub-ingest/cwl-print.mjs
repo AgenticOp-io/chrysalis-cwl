@@ -444,6 +444,15 @@ export function printCwlModule(mod, opts = {}) {
     lines.push(...printCwlTable(table));
   }
 
+  for (const sv of mod.mcpServers ?? []) {
+    lines.push("");
+    lines.push(`mcp server ${printCwlLiteral(sv.id)} {`);
+    for (const t of sv.tools) {
+      lines.push(`  tool ${t.name}(${t.params.map((p) => `${p.name}: ${printValueShape(p.shape)}`).join(", ")}) -> ${t.result};`);
+    }
+    lines.push("}");
+  }
+
   for (const L of mod.layouts ?? []) {
     lines.push("");
     lines.push(`layout ${L.name} {`);
@@ -510,7 +519,7 @@ export function printCwlModule(mod, opts = {}) {
   }
 
   if (
-    (mod.moduleUses?.length || mod.moduleAuthUses?.length || mod.imports?.length || mod.layouts?.length || mod.tables?.length) &&
+    (mod.moduleUses?.length || mod.moduleAuthUses?.length || mod.imports?.length || mod.layouts?.length || mod.tables?.length || mod.mcpServers?.length) &&
     (mod.routes?.length || mod.components?.length)
   ) {
     lines.push("");
@@ -753,6 +762,7 @@ export function canonicalizeCwlModule(mod) {
     moduleUses: [...(mod.moduleUses ?? [])],
     moduleAuthUses: [...(mod.moduleAuthUses ?? [])],
     imports: [...(mod.imports ?? [])],
+    mcpServers: (mod.mcpServers ?? []).map((sv) => JSON.parse(JSON.stringify(sv))),
     engine: mod.engine ?? null,
     engineHoles: [...(mod.engineHoles ?? [])],
     tables: (mod.tables ?? []).map((table) => ({
