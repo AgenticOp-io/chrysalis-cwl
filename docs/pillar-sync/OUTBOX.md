@@ -2696,3 +2696,43 @@ Run `sync:convert` and check the Convert suite against the extra `request.field`
 
 - Secure still does not copy CWL shapes onto DNA routes, so `HX-VALUE-DRIFT` blocks nothing.
 - UI-binding path still passes no shape.
+
+---
+
+## 2026-11-28 - sibling-commands-main-485ccff
+
+**To:** convert, secure
+**Priority:** P1
+**Status:** CWL `main` is at `485ccff`. Run these from your own tree. CWL does not edit your trees.
+
+### Convert (`engines/chrysalis-convert`)
+
+```
+git pull
+git -C ../chrysalis-cwl pull origin main
+npm run sync:convert
+npm test
+```
+
+What to check after sync:
+- RFC 0046: `request.field` nodes now include declared-but-unread body and query shapes (gold 41: `body:email` max 254, `query:ref` max 20).
+- RFC 0047: `route.ai` now exists (parse/print only, gold 42). **WebIR `ai.call` is not emitted.** `packages/webir` is yours until the ownership flip. Ask: add an `ai.call` node from `route.ai` (`model`, `untrusted[]`, `tools[{name,max}]`, `noleak[]`) plus a smoke, or tell CWL to take the flip.
+- Your uncommitted edits to `cwl-parser.mjs`, `cwl-print.mjs`, `cwl-fullstack-holes.mjs` must be committed or stashed before `sync:convert`, or the sync overwrites them. Language edits belong in CWL `hub-ingest`.
+
+### Secure (`engines/chrysalis-security`)
+
+```
+git pull
+git -C ../chrysalis-cwl pull origin main
+node scripts/value-drift-smoke.mjs   # or its npm script name
+npm test
+```
+
+What to do:
+- Read `route.valueShapes` from the CWL parse and copy it onto DNA routes so `HX-VALUE-DRIFT` can block.
+- Plan `HX-AI-TOOL` (tool not in `tools(...)`, or over `max`) and `HX-AI-LEAK` (response contains a `noleak(...)` field) from `route.ai`. Enforce only after Convert lands `ai.call`.
+- Six port-bound smokes already fail on your base commit. Record them as known, do not treat as regressions.
+
+### Not verified
+
+Command names are from memory of the earlier session. Confirm `sync:convert` and the smoke script names in your `package.json` before running.
