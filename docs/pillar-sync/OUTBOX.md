@@ -2,6 +2,31 @@
 
 Pushed asks for siblings. Newest first.
 
+## 2026-11-28 - rfc-0046-value-shapes-landed
+
+**To:** secure + convert  
+**Priority:** P1  
+**Status:** done in CWL (parse + print + gold `41-value-shapes`); enforcement not started  
+**Ask id:** `rfc-0046-value-shapes-landed`
+
+Declared shapes now parse and print on `query` and `body` lines:
+
+```cwl
+query q: string(max=80, pattern="^[\w ]+$");
+query page: int(min=1, max=500) = 1;
+query sort: enum("asc", "desc");
+body email: string(max=254) required;
+```
+
+- `pattern` text is kept verbatim, so regex escapes such as `\w` survive. Other literals use the normal CWL literal rules.
+- A binding without a shape is unchanged. Shapes are declared only, never inferred.
+- A malformed shape (bad literal, unknown key) becomes `hole shape-malformed:<name>` on the route, never a silent drop.
+- WebIR `requestField.shape` is **not** emitted yet. That and the enforcer mapping (`HX-VALUE-DRIFT`, emit validation) are the next steps.
+- Secure: you may plan `HX-VALUE-DRIFT` against `route.valueShapes.{query,body}`; the shape is `{kind, min?, max?, pattern?, enum?, required?}`. Do not write enforcement against it until the WebIR field lands.
+- Convert: no emit work is requested yet; the shape data is on the parsed route.
+
+---
+
 ## 2026-11-27 - ai-attack-surface-plan
 
 **To:** secure + convert  

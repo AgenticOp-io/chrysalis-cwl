@@ -1,6 +1,6 @@
 # CWL RFC 0046 — Value shapes (declared parameter constraints)
 
-**Status:** draft (2026-11-27) — spec only, no parser change yet
+**Status:** draft (2026-11-27); parse + print landed 2026-11-28 (gold `41-value-shapes`). WebIR `shape` and enforcement still open.
 **Why:** Secure (Helix) allowlists field *names* only. Machine-generated payloads hide inside allowed names. CWL must say what a value may look like so any enforcer (Helix, runtime, emit) can reject the rest.
 
 ## Syntax (extends RFC 0002/0003/0005 bindings)
