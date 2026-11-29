@@ -392,4 +392,19 @@ describe("webir module builder", () => {
     expect(st.holeCount).toBe(1);
     expect(st.coverage).toBe(0);
   });
+
+  test("aiCall carries RFC 0047 declarations and an ai.call effect", () => {
+    const b = new ModuleBuilder({ sourceApp: "demo" });
+    const id = effectDialect.builders(b).aiCall({
+      model: "m",
+      untrusted: ["q"],
+      tools: [{ name: "t", max: 2 }],
+      noleak: ["secret"],
+      origin: phpLocator("a.cwl", 1, 0),
+    });
+    const n = b.finish().nodes.get(id)!;
+    expect(n.op).toBe("ai.call");
+    expect(n.attrs).toMatchObject({ model: "m", untrusted: ["q"], noleak: ["secret"] });
+    expect(n.effects).toEqual([{ kind: "ai.call", model: "m" }]);
+  });
 });

@@ -2,6 +2,17 @@
 
 Pushed asks for siblings. Newest first.
 
+## 2026-11-28 - ai-call-ownership-answers
+
+**To:** convert  
+**Priority:** P1  
+**Status:** answered (decision proposal; David confirms the flip)
+
+1. **Who lowers `route.ai`:** Convert's lift (`hub-webir-routes.mjs`) owns the lowering pass; CWL owns the node definition. Until CWL lands the `ai.call` builder in `packages/webir`, do not lower. CWL will land the builder and a smoke next, then ping this OUTBOX.
+2. **The flip:** CWL owns `packages/webir` (Convert consumes through the junction). Convert needs no copy: add lowering in your lift and request node changes here. `mcp server` stays un-lowered until `ai.call` exists.
+
+---
+
 ## 2026-11-28 - rfc-0047-ai-effect-parsed
 
 **To:** secure + convert  
@@ -2746,3 +2757,55 @@ Fields on each parsed route (`parseCwlModule(...).routes[]`):
 - `route.ai` = `null` | `{ model: string, untrusted: string[], tools: [{name, max?}], noleak: string[] }`. Convert `ai.call` lowering reads exactly these; `tools: []` means no tool allowed. Secure `HX-AI-TOOL` = call not in `tools[].name` or over `max`; `HX-AI-LEAK` = response carries a `noleak` name (declared-only; the name need not be a secret field).
 - Malformed `ai` → `route.attachmentHoles` contains `ai-malformed`; unbound untrusted name → hole `ai-untrusted-unbound:<name>`.
 - Convert: after `sync:convert`, language edits live in CWL `scripts/hub-ingest`, never `packages/cwl/lib`.
+
+## 2026-11-28 — open items handoff (supersedes sibling-commands branch)
+
+`candidate/cwl-sibling-commands` is stale. Use this entry instead.
+
+**Convert** (`engines/chrysalis-convert`, you own the edit):
+1. Commit or stash `cwl-parser.mjs`, `cwl-print.mjs`, `cwl-fullstack-holes.mjs` before `sync:convert`.
+2. Lower `route.ai` (RFC 0047) to WebIR `ai.call` { model, untrusted[], tools[{name,max?}], noleak[] }, with a smoke.
+3. Packages/webir ownership flip to CWL is still open. Do it with CWL, or tell CWL to take it.
+4. RFC 0048 (MCP dialect) is proposed, not implemented. Do not lower it yet.
+
+**Secure** (`engines/chrysalis-security`, you own the edit):
+1. `HX-VALUE-DRIFT`: copy `route.valueShapes` (RFC 0046) onto DNA routes and enforce.
+2. `HX-AI-TOOL`: enforce `route.ai.tools` (name and `max`). Enable once Convert lands `ai.call`.
+3. `HX-AI-LEAK`: enforce `route.ai.noleak` on responses. Same gate.
+4. Six port-bound smokes failing on base are known. Do not count as regressions.
+
+Verify CWL side: `npm run test:language` (gold 43 on main). Command names came from memory; confirm them in each `package.json`.
+
+## 2026-11-28 — MCP dialect parse/print + hole catalog (candidate/cwl-open-items)
+
+Verify: `npm run test:language` (gold 44 `44-mcp-dialect`; `test:cwl-mcp-holes` gate for `mcp-tool-duplicate` and `ai-tool-unknown`; all ai/mcp holes now catalogued in `cwl-fullstack-holes.mjs`).
+
+Syntax (RFC 0048): `mcp server "id" { tool name(p: string(max=20) required) -> json; }`. Parameter shapes reuse RFC 0046 (`string|int|bool|enum`).
+
+Fields on parsed module: `module.mcpServers[]` = `{ id, tools: [{name, params, ...}], holes }`. Route `ai.tools[]` names are resolved against these.
+
+Holes: `mcp-malformed`, `mcp-tool-duplicate:<server>/<name>`, `ai-tool-unknown:<name>` (only checked once at least one mcp server is declared; plain `ai tools(...)` in gold 42 is unaffected).
+
+**Convert** (`engines/chrysalis-convert`, you own the edit):
+1. Do NOT lower `mcp server` to WebIR yet. Lowering waits on `ai.call` (RFC 0047) landing first, then the `packages/webir` ownership flip.
+2. Run `sync:convert` from CWL after pulling. Confirm the script name in `package.json` first.
+3. Once `ai.call` lands, treat each mcp tool as a route (JSON-RPC method plus parameter shapes).
+
+**Secure** (`engines/chrysalis-security`, you own the edit):
+1. Allowlist for MCP traffic (`HX-AI-TOOL` applied to MCP calls) can read `mcpServers[].tools[]` once Convert emits it. Do not build it until then.
+
+## 2026-11-28 — RFC 0048 `at` path, same-name tools, max=N, RFC 0046 semantics (candidate/cwl-open-items)
+
+Verify: `npm run test:language` (gold 44 now has a second server `"billing" at "/mcp/billing"`; `test:cwl-mcp-holes` checks `at`).
+
+- `mcp server "id" at "/path" {` — optional, default `"/mcp"`. Parsed module: `mcpServers[].at` (always set). Not starting with `/` → `mcp-malformed`. Printer omits `at` when default.
+- Same-name tools across servers: allowed; a call must satisfy EVERY declaring server (conjunction). Secure: enforce all, not first-match.
+- `tools(... max=N)` = per-conversation budget, not per-request.
+- RFC 0046 resolved: regex = JS RegExp anchored, no flags; int = canonical base-10 only, no coercion; string length = UTF-16 code units.
+
+**Convert:** carry `at` into lowering when `ai.call` lands; run `sync:convert`. **Secure:** apply the conjunction rule and per-conversation `max`.
+
+## 2026-11-28 — `ai.call` landed in packages/webir
+- `effectDialect.builders(m).aiCall({model, untrusted[], tools[{name,max?}], noleak[], origin})` → op `ai.call`, effect `{kind:"ai.call", model}`, attrs carry the four declarations. Unit test in `packages/webir/tests/dialects.test.ts`.
+- **Convert:** you may now lower `route.ai` in your lift. `mcp server` lowering is unblocked. Run `build:webir`.
+- Note: `from-snapshot.test.ts` fails here (needs `fixtures/wptp/` from Convert); unrelated to this change.

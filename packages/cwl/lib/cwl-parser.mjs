@@ -1279,6 +1279,35 @@ function parseCwlObjectEntries(objectExpr, bindings) {
   return { ok: true, entries };
 }
 
+/** RFC 0048: split on commas at paren depth 0 and outside quotes. */
+function splitTopLevel(text) {
+  const out = [];
+  let cur = "", depth = 0, quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { cur += c; if (c === "\\") cur += text[++i] ?? ""; else if (c === '"') quoted = false; continue; }
+    if (c === '"') quoted = true;
+    else if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (c === "," && depth === 0) { out.push(cur.trim()); cur = ""; continue; }
+    cur += c;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+/** RFC 0048: `tool <name>(<params>) -> <result>;` — null when malformed. */
+function parseMcpTool(inner) {
+  const m = /^tool\s+([a-zA-Z_]\w*)\s*\((.*)\)\s*->\s*([a-zA-Z_]\w*)\s*;$/.exec(inner);
+  if (!m) return null;
+  const params = [];
+  for (const part of splitTopLevel(m[2])) {
+    const pm = /^([a-zA-Z_]\w*)\s*:\s*(string|int|bool|enum)\s*(?:\((.*)\))?\s*(required)?$/.exec(part);
+    const shape = pm && parseValueShape(pm[2], pm[3], Boolean(pm[4]));
+    if (!shape || params.some((p) => p.name === pm[1])) return null;
+    params.push({ name: pm[1], shape });
+  }
+  return { name: m[1], params, result: m[3] };
+}
 /**
  * RFC 0047: parse the clauses after `ai model "<id>"`. Null when malformed, so the
  * route holds `ai-malformed` instead of silently dropping the declaration.
@@ -1614,6 +1643,8 @@ export function parseCwlModule(source, file) {
   const dnaHoles = [];
   /** @type {Array<{ method: string, path: string, pathParams: string[], name: string, line: number, character?: number, endCharacter?: number, effects: string[], handlerPathParams: string[], handlerQueryParams: string[], handlerHeaders: string[], handlerCookies: string[], handlerBodyParams: string[], responseStatus: number | null, body: object }>} */
   const routes = [];
+  /** RFC 0048: declared MCP servers (tools as routes). */
+  const mcpServers = [];
   let i = 0;
   while (i < lines.length) {
     const rawLine = lines[i];
@@ -1694,6 +1725,25 @@ export function parseCwlModule(source, file) {
     const moduleHole = /^hole\s+([A-Za-z0-9_:.-]+)\s*;$/.exec(line);
     if (moduleHole) {
       engineHoles.push(moduleHole[1]);
+      continue;
+    }
+    const mcpM = /^mcp\s+server\s+("(?:[^"\\]|\\.)*")(?:\s+at\s+("(?:[^"\\]|\\.)*"))?\s*\{$/.exec(line);
+    if (mcpM) {
+      const lit = parseCwlLiteral(mcpM[1]);
+      const at = mcpM[2] === undefined ? { ok: true, value: "/mcp" } : parseCwlLiteral(mcpM[2]);
+      const atOk = at.ok && typeof at.value === "string" && at.value.startsWith("/");
+      const server = { id: lit.ok ? lit.value : "", at: atOk ? at.value : "/mcp", tools: [], holes: lit.ok && lit.value && atOk ? [] : ["mcp-malformed"] };
+      while (i < lines.length && lines[i].trim() !== "}") {
+        const t = lines[i].trim();
+        i += 1;
+        if (!t) continue;
+        const tool = parseMcpTool(t);
+        if (!tool) server.holes.push("mcp-malformed");
+        else if (server.tools.some((x) => x.name === tool.name)) server.holes.push(`mcp-tool-duplicate:${server.id}/${tool.name}`);
+        else server.tools.push(tool);
+      }
+      i += 1;
+      mcpServers.push(server);
       continue;
     }
     if (/^table\s+[A-Za-z_][A-Za-z0-9_]*\s*\{$/.test(line)) {
@@ -2578,6 +2628,15 @@ export function parseCwlModule(source, file) {
     });
     if (routeHoles.length) route.attachmentHoles = routeHoles;
   }
+  // RFC 0048: every ai tools(...) name must be a declared MCP tool, once any server is declared.
+  if (mcpServers.length) {
+    const known = new Set(mcpServers.flatMap((sv) => sv.tools.map((t) => t.name)));
+    for (const r of routes) {
+      for (const t of r.ai?.tools ?? []) {
+        if (!known.has(t.name)) (r.attachmentHoles ??= []).push(`ai-tool-unknown:${t.name}`);
+      }
+    }
+  }
   const parsedModule = {
     moduleName,
     moduleLine,
@@ -2586,6 +2645,7 @@ export function parseCwlModule(source, file) {
     file,
     routes,
     tables,
+    ...(mcpServers.length ? { mcpServers } : {}),
     engine,
     engineHoles,
     ...(dnaHoles.length ? { dnaHoles } : {}),

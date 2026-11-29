@@ -58,7 +58,8 @@ export type Effect =
   | { kind: "random" }
   | { kind: "fs.read" }
   | { kind: "fs.write" }
-  | { kind: "wp.call"; callee: string };
+  | { kind: "wp.call"; callee: string }
+  | { kind: "ai.call"; model: string };
 
 export type EffectSet = ReadonlyArray<Effect>;
 
