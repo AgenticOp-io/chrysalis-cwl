@@ -29,5 +29,15 @@ mcp server "s"${a} {
 }
 `, "at.cwl")).mcpServers[0];
 if (at("").at !== "/mcp" || at(` at "/x"`).at !== "/x" || !at(` at "x"`).holes.includes("mcp-malformed")) { console.error("FAIL: mcp at"); bad++; }
+// RFC 0048: same tool name across different servers is legal (no hole); Secure enforces "all declaring servers".
+const two = JSON.stringify(canonicalizeCwlModule(parseCwlModule(`module m;
+mcp server "a" {
+  tool t() -> json;
+}
+mcp server "b" {
+  tool t() -> json;
+}
+`, "two.cwl")));
+if (two.includes("mcp-tool-duplicate")) { console.error("FAIL: cross-server same name flagged"); bad++; }
 if (bad) process.exit(1);
 console.log("CWL_MCP_HOLES_OK");
