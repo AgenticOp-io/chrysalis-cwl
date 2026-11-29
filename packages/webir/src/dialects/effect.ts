@@ -79,6 +79,15 @@ export interface Builders {
     origin: Locator;
     provenance?: ReadonlyArray<Provenance>;
   }): NodeId;
+  /** RFC 0047 `route.ai`: a model call with declared untrusted inputs, tool allowlist and no-leak fields. */
+  aiCall(opts: {
+    model: string;
+    untrusted: ReadonlyArray<string>;
+    tools: ReadonlyArray<{ name: string; max?: number }>;
+    noleak: ReadonlyArray<string>;
+    origin: Locator;
+    provenance?: ReadonlyArray<Provenance>;
+  }): NodeId;
 }
 
 export function builders(m: ModuleBuilder): Builders {
@@ -210,6 +219,18 @@ export function builders(m: ModuleBuilder): Builders {
         attrs: { callee },
         origin,
         provenance: prov ?? [provenance("php-ast", origin, `wp:${callee}`)],
+      });
+    },
+    aiCall({ model, untrusted, tools, noleak, origin, provenance: prov }) {
+      return m.node({
+        dialect: DIALECT,
+        op: "ai.call",
+        type: { kind: "void" },
+        effects: Object.freeze<Effect[]>([{ kind: "ai.call", model }]),
+        operands: [],
+        attrs: { model, untrusted, tools, noleak },
+        origin,
+        provenance: prov ?? [provenance("php-ast", origin, `ai:${model}`)],
       });
     },
   };

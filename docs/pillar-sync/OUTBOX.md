@@ -2804,3 +2804,8 @@ Verify: `npm run test:language` (gold 44 now has a second server `"billing" at "
 - RFC 0046 resolved: regex = JS RegExp anchored, no flags; int = canonical base-10 only, no coercion; string length = UTF-16 code units.
 
 **Convert:** carry `at` into lowering when `ai.call` lands; run `sync:convert`. **Secure:** apply the conjunction rule and per-conversation `max`.
+
+## 2026-11-28 — `ai.call` landed in packages/webir
+- `effectDialect.builders(m).aiCall({model, untrusted[], tools[{name,max?}], noleak[], origin})` → op `ai.call`, effect `{kind:"ai.call", model}`, attrs carry the four declarations. Unit test in `packages/webir/tests/dialects.test.ts`.
+- **Convert:** you may now lower `route.ai` in your lift. `mcp server` lowering is unblocked. Run `build:webir`.
+- Note: `from-snapshot.test.ts` fails here (needs `fixtures/wptp/` from Convert); unrelated to this change.
