@@ -24,5 +24,10 @@ for (const [want, src] of cases) {
   const out = JSON.stringify(canonicalizeCwlModule(parseCwlModule(src, "mcp-holes.cwl")));
   if (!out.includes(want)) { console.error(`FAIL: missing ${want}`); bad++; }
 }
+const at = (a) => canonicalizeCwlModule(parseCwlModule(`module m;
+mcp server "s"${a} {
+}
+`, "at.cwl")).mcpServers[0];
+if (at("").at !== "/mcp" || at(` at "/x"`).at !== "/x" || !at(` at "x"`).holes.includes("mcp-malformed")) { console.error("FAIL: mcp at"); bad++; }
 if (bad) process.exit(1);
 console.log("CWL_MCP_HOLES_OK");

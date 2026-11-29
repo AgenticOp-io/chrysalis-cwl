@@ -18,6 +18,10 @@ mcp server "orders" {
 - Parameter shapes use the RFC 0046 shape grammar (`string`, `number`, `max=`, `required`).
 - A `tool` with no `required` on any parameter is valid. Undeclared parameters are rejected, as with undeclared body fields.
 
+### Endpoint path
+
+`mcp server "orders" at "/mcp/orders" {` sets the HTTP path the server is reached at. Optional; default `"/mcp"`. Must start with `/`, otherwise hole `mcp-malformed`. The printer omits `at` when it equals the default, so `print(parse(x))` round-trips. Two servers may share a path (tools then merge under the rules below).
+
 ## Lowering
 
 Each tool becomes a route equivalent to:
@@ -46,6 +50,9 @@ route POST /chat {
 Every `tools(...)` name must resolve to a declared `tool` in an `mcp server` block in the same module. Otherwise hole `ai-tool-unknown:<name>`.
 
 ## Rules
+
+- **Same-name tools across servers:** allowed, and a call to that name must satisfy **every** declaring server shape (conjunction, strictest wins). Rationale: the language cannot know which server a call reaches, so the safe reading is that no declaring server sees a call it would reject; forbidding it would make shared names (e.g. `search`) unusable for no security gain. `tools(name)` resolves if any server declares it.
+- **`tools(... max=N)` is a per-conversation budget**, not per-request: N is the total calls to that tool across one conversation (session). A per-request cap would need a different clause.
 
 - Tool names are unique per server. Duplicate: hole `mcp-tool-duplicate:<server>/<name>`.
 - A tool call outside the declared `tool` set is a language-level `mcp-tool-violation`. Helix maps it under the same `HX-AI-TOOL` proposal as RFC 0047.

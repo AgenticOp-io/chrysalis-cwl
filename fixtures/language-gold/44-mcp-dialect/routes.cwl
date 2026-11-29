@@ -6,6 +6,10 @@ mcp server "orders" {
   tool refund(order_id: string(max=20) required, amount: int(max=500)) -> json;
 }
 
+mcp server "billing" at "/mcp/billing" {
+  tool invoice(id: string(max=20) required) -> json;
+}
+
 @route POST "/chat"
 handler chat {
   effects: none;

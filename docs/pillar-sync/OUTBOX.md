@@ -2782,3 +2782,14 @@ Holes: `mcp-malformed`, `mcp-tool-duplicate:<server>/<name>`, `ai-tool-unknown:<
 
 **Secure** (`engines/chrysalis-security`, you own the edit):
 1. Allowlist for MCP traffic (`HX-AI-TOOL` applied to MCP calls) can read `mcpServers[].tools[]` once Convert emits it. Do not build it until then.
+
+## 2026-11-28 — RFC 0048 `at` path, same-name tools, max=N, RFC 0046 semantics (candidate/cwl-open-items)
+
+Verify: `npm run test:language` (gold 44 now has a second server `"billing" at "/mcp/billing"`; `test:cwl-mcp-holes` checks `at`).
+
+- `mcp server "id" at "/path" {` — optional, default `"/mcp"`. Parsed module: `mcpServers[].at` (always set). Not starting with `/` → `mcp-malformed`. Printer omits `at` when default.
+- Same-name tools across servers: allowed; a call must satisfy EVERY declaring server (conjunction). Secure: enforce all, not first-match.
+- `tools(... max=N)` = per-conversation budget, not per-request.
+- RFC 0046 resolved: regex = JS RegExp anchored, no flags; int = canonical base-10 only, no coercion; string length = UTF-16 code units.
+
+**Convert:** carry `at` into lowering when `ai.call` lands; run `sync:convert`. **Secure:** apply the conjunction rule and per-conversation `max`.

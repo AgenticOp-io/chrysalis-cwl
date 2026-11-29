@@ -24,6 +24,12 @@ Kinds: `string`, `int`, `bool`, `enum(...)`. Constraints: `min`, `max` (length f
 - A value outside its shape is a language-level `shape-violation`; enforcers map it (Helix: `HX-VALUE-DRIFT`).
 - `print(parse(x))` round-trips shapes; a shape the target cannot express emits `hole shape-<kind>;`, never silent drop.
 
+## Resolved semantics
+
+- **Regex dialect:** `pattern` is a JavaScript `RegExp` source, anchored (`^(?:...)$`), no flags. Targets that cannot express it emit `hole shape-pattern;`.
+- **Int coercion:** none. `int` accepts only a canonical base-10 integer string (`-?(0|[1-9][0-9]*)`); `"1.0"`, `" 1"`, `"0x1"` and `"01"` are rejected, never coerced.
+- **String length:** `min`/`max` on `string` count UTF-16 code units (JS `.length`). Targets must match that count, not bytes or code points.
+
 ## Verification (to land with implementation)
 
 Gold `26-value-shapes`, parse/print round-trip, emit-hono/fastify validation, `npm run test:language`.

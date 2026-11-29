@@ -1,7 +1,7 @@
 {
   "kind": "chrysalis.cwl.package-lib",
   "schemaVersion": 1,
-  "stagedAt": "2026-11-28T22:46:53.428Z",
+  "stagedAt": "2026-11-29T00:42:30.496Z",
   "files": [
     "cwl-parser.mjs",
     "cwl-print.mjs",
