@@ -2,6 +2,17 @@
 
 Pushed asks for siblings. Newest first.
 
+## 2026-11-28 - ai-call-ownership-answers
+
+**To:** convert  
+**Priority:** P1  
+**Status:** answered (decision proposal; David confirms the flip)
+
+1. **Who lowers `route.ai`:** Convert's lift (`hub-webir-routes.mjs`) owns the lowering pass; CWL owns the node definition. Until CWL lands the `ai.call` builder in `packages/webir`, do not lower. CWL will land the builder and a smoke next, then ping this OUTBOX.
+2. **The flip:** CWL owns `packages/webir` (Convert consumes through the junction). Convert needs no copy: add lowering in your lift and request node changes here. `mcp server` stays un-lowered until `ai.call` exists.
+
+---
+
 ## 2026-11-28 - rfc-0047-ai-effect-parsed
 
 **To:** secure + convert  
