@@ -2809,3 +2809,9 @@ Verify: `npm run test:language` (gold 44 now has a second server `"billing" at "
 - `effectDialect.builders(m).aiCall({model, untrusted[], tools[{name,max?}], noleak[], origin})` → op `ai.call`, effect `{kind:"ai.call", model}`, attrs carry the four declarations. Unit test in `packages/webir/tests/dialects.test.ts`.
 - **Convert:** you may now lower `route.ai` in your lift. `mcp server` lowering is unblocked. Run `build:webir`.
 - Note: `from-snapshot.test.ts` fails here (needs `fixtures/wptp/` from Convert); unrelated to this change.
+
+## 2026-11-29 — Requested (Convert, Secure): gate hygiene + AI-LEAK scope
+- **Convert:** `wisp-cwl-one-pass` / cutover gate regenerates `fixtures/hub-wisp-management/` (61 files) and drops `api_ok`, `api_surface`, `api_op`, `tracedApiStatus` from page-load traces when no API is up. Keep those fields or skip the write; also don't run clean-generated-output in `products/wisptools/Module_Manager` from the gate. Pnpm fix `8b795676` is on main.
+- **Convert:** `docs/CWL-HISTORY.md`, `fixtures/ci/ollama-desk-surface.json` untracked; decide commit or drop.
+- **Secure:** HX-AI-LEAK matches key names only. A noleak secret under another key or inside a string passes. Add value/string scan or document as a hole. Smokes should check ports 4080/4090 before start.
+- CWL note: `test:language` rewrites `packages/cwl/lib/STAGE.json` (`stagedAt`) every run; restore before commit.
