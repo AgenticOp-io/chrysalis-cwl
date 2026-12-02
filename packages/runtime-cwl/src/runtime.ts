@@ -13,6 +13,7 @@ import {
   type StubDb,
   type StubUpstream,
 } from "@chrysalis/rewrite";
+import { createEnforcer, type CwlEnforcement } from "./enforce.js";
 import { compileCwlRoutes, matchCwlRoute, type CompiledCwlRoute } from "./route-match.js";
 
 /**
@@ -63,6 +64,10 @@ export interface CwlRuntimeConfig {
    * wraps HTML responses with stylesheet links (D6368 / G9470).
    */
   readonly uiAssets?: CwlUiAssetsServeConfig;
+  /** Declared enforcement (RFC-0046/0049/0050) from `loadCwlEnforcement`. Absent = nothing enforced. */
+  readonly enforce?: CwlEnforcement;
+  /** Clock for the rate window (tests). Default `Date.now`. */
+  readonly now?: () => number;
 }
 
 export interface CwlRuntimeHandle {
@@ -345,12 +350,14 @@ export function createCwlRuntime(config: CwlRuntimeConfig): CwlRuntimeHandle {
   const db = config.db ?? DEFAULT_STUB_DB;
   const upstream = config.upstream ?? DEFAULT_STUB_UPSTREAM;
   const uiAssets = config.uiAssets;
+  const enforcer = config.enforce ? createEnforcer(config.enforce, config.now ?? Date.now) : undefined;
 
   async function dispatch(
     method: string,
     url: URL,
     headers: Headers,
     bodyText = "",
+    ip = "unknown",
   ): Promise<Response> {
     if (uiAssets !== undefined && method.toUpperCase() === "GET") {
       const asset = tryServeUiAsset(uiAssets, url.pathname);
@@ -369,6 +376,23 @@ export function createCwlRuntime(config: CwlRuntimeConfig): CwlRuntimeHandle {
         ? config.resolveSession({ cookies, headers })
         : { ...(config.session ?? {}) };
     const post = parsePostBody(bodyText, headers.get("content-type") ?? undefined);
+    const enfHoles = enforcer?.holes(method, match.route.pattern) ?? [];
+    const rejected = enforcer?.check({
+      method,
+      pattern: match.route.pattern,
+      headers,
+      cookies,
+      query: parseQuery(url.search),
+      post,
+      sessionLive: Object.keys(session).length > 0,
+      ip,
+    });
+    if (rejected) {
+      return new Response(JSON.stringify({ error: rejected.reason, ...(rejected.param ? { param: rejected.param } : {}) }), {
+        status: rejected.status,
+        headers: { "content-type": "application/json" },
+      });
+    }
     const input = buildRequestInput(method, url, headers, match.pathParams, session, post);
     const sim = simulateHandler(
       moduleForSimulation(config.module),
@@ -389,7 +413,10 @@ export function createCwlRuntime(config: CwlRuntimeConfig): CwlRuntimeHandle {
       );
     }
     const responseMeta = findResponseMeta(config.module, match.route.routeNodeId);
-    return simToResponse(sim, url.pathname, uiAssets, responseMeta);
+    const res = simToResponse(sim, url.pathname, uiAssets, responseMeta);
+    // Holes in the declaration are not enforced; say so instead of passing silently.
+    if (enfHoles.length > 0) res.headers.set("x-cwl-enforcement-holes", enfHoles.join(","));
+    return res;
   }
 
   return {
@@ -421,6 +448,7 @@ export function createCwlRuntime(config: CwlRuntimeConfig): CwlRuntimeHandle {
         url,
         new Headers(req.headers as HeadersInit),
         bodyText,
+        req.socket.remoteAddress,
       );
       res.statusCode = response.status;
       response.headers.forEach((v, k) => {
