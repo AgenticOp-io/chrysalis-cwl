@@ -87,7 +87,13 @@ const LABEL_TO_WORDS = {
   "db delete": ["db", "delete"],
   "session.mint cookie": ["cookie"],
   "session.revoke cookie": ["cookie"],
+  "ai model": ["ai", "model", "untrusted", "tools", "noleak"],
+  "mcp server": ["mcp", "server"],
+  tool: ["tool", "string", "int", "enum", "required", "min", "max", "pattern"],
 };
+
+/** RFC 0046-0050 surface words that must highlight, even where no catalog label names them. */
+const RFC_WORDS = ["string", "int", "bool", "enum", "required", "min", "max", "pattern", "ai", "model", "untrusted", "tools", "noleak", "mcp", "server", "tool", "rpm", "burst", "key", "session", "ip", "header"];
 
 const tm = JSON.parse(readFileSync(TM, "utf8"));
 const matchSources = (tm.repository?.keywords?.patterns ?? [])
@@ -124,6 +130,8 @@ for (const entry of CWL_COMPLETION_CATALOG) {
     if (!grammarHasWord(w)) failures.push(`keyword-missing:${label}->${w}`);
   }
 }
+
+for (const w of RFC_WORDS) if (!grammarHasWord(w)) failures.push(`rfc-word-missing:${w}`);
 
 const ok = failures.length === 0;
 const report = {

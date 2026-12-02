@@ -8,6 +8,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { hoverAt, completionsAt, definitionAt, documentSymbols, renameAt, prepareRenameAt, referencesAt } from "./cwl-lsp-server.mjs";
+import { mapDiagnoseSource } from "./hub-ingest/cwl-lsp-map.mjs";
 import { listCwlImportGraph } from "./hub-ingest/cwl-module-graph.mjs";
 import { readFileSync } from "node:fs";
 
@@ -125,6 +126,23 @@ async function main() {
 
   const holesSrc = await readFile(GOLD, "utf8");
   const litSrc = await readFile(LITERALS, "utf8");
+
+  // Unit: RFC 0046-0050 malformed forms surface parser holes as diagnostics (no second parser)
+  const bad = [
+    ["shape-malformed:q", "module m;\n@route GET \"/a\"\nhandler a {\n  effects: none;\n  query q: string(max=abc);\n  return { ok: true };\n}\n"],
+    ["ai-malformed", "module m;\n@route POST \"/a\"\nhandler a {\n  effects: none;\n  ai model \"x\" bogus(y);\n  return { ok: true };\n}\n"],
+    ["ai-untrusted-unbound:nope", "module m;\n@route POST \"/a\"\nhandler a {\n  effects: none;\n  ai model \"x\" untrusted(nope);\n  return { ok: true };\n}\n"],
+    ["mcp-malformed", "module m;\nmcp server \"s\" at \"bad\" {\n  tool t(a: string) -> json;\n}\n"],
+    ["mcp-tool-duplicate:s/t", "module m;\nmcp server \"s\" {\n  tool t(a: string) -> json;\n  tool t(a: string) -> json;\n}\n"],
+    ["rate-budget-unnamed", "module m;\n@route GET \"/a\"\nhandler a {\n  effects: rate.limit;\n  return { ok: true };\n}\n"],
+    ["auth-cookie-unnamed", "module m;\n@route GET \"/a\"\nhandler a {\n  effects: auth.require;\n  return { ok: true };\n}\n"],
+    ["csrf-safe-method", "module m;\n@route GET \"/a\"\nhandler a {\n  effects: csrf.verify cookie c;\n  return { ok: true };\n}\n"],
+  ];
+  for (const [reason, src] of bad) {
+    const d = mapDiagnoseSource(src, "bad.cwl").diagnostics;
+    if (!d.some((x) => x.message.startsWith(reason))) failures.push(`diag-missing:${reason}`);
+    if (d.some((x) => x.code === "uncatalogued-hole")) failures.push(`diag-uncatalogued:${reason}`);
+  }
 
   // Unit: hover helper (no process)
   const hoverMod = hoverAt(litSrc, pathToFileURL(LITERALS).href, { line: 1, character: 0 });

@@ -309,6 +309,73 @@ literal    ::= bool | number | string | object
 
 Early-exit guards for migration CWL (tiny-blog ST): **RFC-0021** projects simple conditions (`body == ""`, `username == "" || password == ""`, `post == null`); residual opaque `g_<callee>` (call dominates), `g_member_<path>` (stable member key chain, no call), or `gN` for session/empty/dynamic keys (no invented verify). Stmt-level `foreach` + collection binding when iterable is a param; loop body chrome is not unrolled into outer HTML. Remaining gap: dynamic leaves omitted; one chrome sample not N; non-param iterables still inline once.
 
+## Declared constraints: value shapes, `ai`, MCP, auth, CSRF, rate, drift (RFC 0046–0051)
+
+Everything here is **declared only**: the author writes it, an enforcer checks traffic against it, nothing is learned from traffic. Anything the language or a target cannot express stays a `hole`.
+
+### Value shapes (RFC 0046)
+
+```cwl
+query q: string(max=80, pattern="^[\w ]+$");
+query page: int(min=1, max=500) = 1;
+query sort: enum("asc", "desc");
+body  email: string(max=254) required;
+```
+
+Kinds `string`, `int`, `bool`, `enum(...)`; constraints `min`, `max` (length for string, value for int), `pattern` (JS `RegExp` source, anchored), `required`. A binding with no shape accepts any string. `int` accepts only canonical base-10 (`-?(0|[1-9][0-9]*)`); string length counts UTF-16 code units. A malformed shape gives hole `shape-malformed:<binding>`.
+
+### `ai` statement (RFC 0047)
+
+```cwl
+ai model "support-bot" untrusted(message) tools(lookup_order, refund max=1) noleak(card_number, api_key);
+```
+
+Single line, inside a handler. `untrusted(...)` must name declared `query`/`body` bindings (else hole `ai-untrusted-unbound:<name>`), `tools(...)` is the closed tool allowlist (`max=N` is a per-conversation budget), `noleak(...)` names fields that must not carry model output. A malformed clause gives hole `ai-malformed`. Parse and print only; no runtime checks yet, Secure maps violations (`HX-AI-TOOL`, `HX-AI-LEAK`, proposed).
+
+### MCP dialect (RFC 0048)
+
+```cwl
+mcp server "orders" at "/mcp/orders" {
+  tool lookup_order(order_id: string(max=20) required) -> json;
+  tool refund(order_id: string(max=20) required, amount: int(max=500)) -> json;
+}
+```
+
+Each tool is a route-shaped declaration with RFC 0046 parameter shapes; `at` is optional (default `/mcp`, must start with `/`). Every name in an `ai tools(...)` must be a declared tool (else `ai-tool-unknown:<name>`). Holes: `mcp-malformed`, `mcp-tool-duplicate:<server>/<tool>`. Parse and print only; lowering to WebIR routes is not done.
+
+### Auth, CSRF and rate limit (RFC 0049, 0050)
+
+```cwl
+effects: auth.require cookie sid, csrf.verify cookie csrf;
+effects: rate.limit rpm 10 burst 3 key session;
+```
+
+`rate.limit rpm N [burst B] [key ip|session|header NAME]`, N and B in 1..1000000; window is a fixed 60 s, burst is the most requests in any 1 s (default `rpm`), key defaults to `ip`. `cwlEnforcementFacts(module)` (`@chrysalis/cwl/enforce`) exports these per route. Holes: `auth-cookie-unnamed`, `csrf-cookie-unnamed`, `csrf-safe-method` (CSRF is only enforced on POST/PUT/PATCH/DELETE), `rate-budget-unnamed`.
+
+### What is enforced, and the reject codes
+
+`@chrysalis/runtime-cwl` enforces shapes, auth, CSRF and rate; Secure (Helix) consumes the same facts. Order: rate, auth, CSRF, then value shapes per binding.
+
+| Reject | HTTP | Cause |
+| --- | --- | --- |
+| `shape.required` | 400 | required binding absent |
+| `shape.type` | 400 | not a canonical `int` / `bool` |
+| `shape.enum` | 400 | value not in `enum(...)` |
+| `shape.length` | 400 | string shorter than `min` or longer than `max` |
+| `shape.pattern` | 400 | value does not match `pattern` |
+| `shape.range` | 400 | `int` outside `min`..`max` |
+| `auth.missing` | 401 | session cookie absent, empty, unknown or expired |
+| `csrf.missing` | 403 | CSRF cookie or token (`x-csrf-token` header or `csrf` field) absent |
+| `csrf.mismatch` | 403 | cookie and token both present but different |
+| `rate.exceeded` | 429 | over `rpm` per key per window, or over `burst` |
+
+`ai` and `mcp` declarations are not enforced by the runtime.
+
+### Drift (RFC 0051)
+
+`npm run cwl -- drift <file.cwl> <code> [--summary]` compares the declared module with a code surface (a WebIR golden JSON, an emitted app directory, or a `.cwl`) and reports added or missing routes and changed auth/CSRF/rate facts and value shapes. Exit 0 = no drift, 1 = drift. Unobservable declarations are holes, not drift. API: `cwlDrift`, `cwlDriftSummary` from `@chrysalis/cwl/drift`.
+
+---
 ## Design principles (aligned with DESIGN.md)
 
 1. **WebIR spine** — CWL is syntax for WebIR, not a parallel IR.

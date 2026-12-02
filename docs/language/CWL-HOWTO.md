@@ -309,6 +309,18 @@ npm run cwl -- fmt fixtures/language-gold/01-literals/routes.cwl --webir --stdou
 
 ---
 
+### 4.4 Declared checks and drift (RFC 0046–0051)
+
+Syntax, reject codes and examples: [`CWL.md`](./CWL.md#declared-constraints-value-shapes-ai-mcp-auth-csrf-rate-drift-rfc-00460051). Gold fixtures: `41-value-shapes`, `42-ai-effect`, `43-ai-effect-edges`, `44-mcp-dialect`, `98-enforce-auth-csrf`, `99-enforce-rate`, `100-drift`.
+
+```bash
+# Does the code still say what the .cwl declares? exit 0 = no drift, 1 = drift
+npm run cwl -- drift fixtures/language-gold/100-drift/routes.cwl fixtures/language-gold/100-drift/drifted/routes.cwl --summary
+```
+
+`@chrysalis/runtime-cwl` rejects with `shape.*` (400), `auth.missing` (401), `csrf.missing` / `csrf.mismatch` (403) and `rate.exceeded` (429). The editor flags malformed forms as `catalogued-hole` diagnostics (`shape-malformed`, `ai-malformed`, `ai-untrusted-unbound`, `ai-tool-unknown`, `mcp-malformed`, `mcp-tool-duplicate`, `rate-budget-unnamed`, `auth-cookie-unnamed`, `csrf-cookie-unnamed`, `csrf-safe-method`).
+
+---
 ## 5. Learn from language golds
 
 Golds are the **language proof**, not product demos. Browse `fixtures/language-gold/`:

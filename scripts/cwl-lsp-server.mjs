@@ -156,6 +156,9 @@ export const CWL_COMPLETION_CATALOG = Object.freeze([
   { label: "query", kind: KIND_KEYWORD, detail: "Query binding", insertText: "query " },
   { label: "body", kind: KIND_KEYWORD, detail: "Body field binding", insertText: "body " },
   { label: "multipart field", kind: KIND_SNIPPET, detail: "Multipart form field (RFC-0026)", insertText: "multipart field ${1:name};" },
+  { label: "ai model", kind: KIND_SNIPPET, detail: "Declared model call (RFC-0047)", insertText: "ai model \"${1:id}\" untrusted(${2:input}) tools(${3:tool}) noleak(${4:field});" },
+  { label: "mcp server", kind: KIND_SNIPPET, detail: "MCP server block, tools as routes (RFC-0048)", insertText: "mcp server \"${1:id}\" {\n  tool ${2:name}(${3:arg}: string(max=${4:20}) required) -> json;\n}" },
+  { label: "tool", kind: KIND_SNIPPET, detail: "MCP tool inside an mcp server (RFC-0048)", insertText: "tool ${1:name}(${2:arg}: string(max=${3:20}) required) -> json;" },
   { label: "multipart file", kind: KIND_SNIPPET, detail: "Multipart file part (RFC-0026)", insertText: "multipart file ${1:name};" },
   { label: "stream sse", kind: KIND_SNIPPET, detail: "SSE single-shot surface (RFC-0027)", insertText: "stream sse;" },
   { label: "header", kind: KIND_KEYWORD, detail: "Request header binding", insertText: "header " },
@@ -574,6 +577,12 @@ export const CWL_EFFECT_PRESETS = Object.freeze([
   { label: "cache.no-cache", kind: KIND_TEXT, detail: "Cache-Control no-cache (RFC-0020 deepen; revalidate before reuse)" },
   { label: "csrf.verify", kind: KIND_TEXT, detail: "Effect preset: csrf.verify" },
   { label: "rate.limit", kind: KIND_TEXT, detail: "Effect preset: rate.limit" },
+  {
+    label: "rate.limit rpm",
+    kind: KIND_SNIPPET,
+    detail: "Declared rate limit (RFC-0050): rpm N [burst B] [key ip|session|header NAME]",
+    insertText: "rate.limit rpm ${1:60} burst ${2:10} key ${3|ip,session|}",
+  },
 ]);
 
 /** @type {ReadonlyArray<{ label: string, kind: number, detail: string, insertText?: string }>} */
