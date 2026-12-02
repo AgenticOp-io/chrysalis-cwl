@@ -12,6 +12,7 @@ import { formatCwlFile, formatCwlSource, formatCwlSourceViaWebir } from "./hub-i
 import { mapDiagnoseSource } from "./hub-ingest/cwl-lsp-map.mjs";
 import { parseCwlModule } from "./hub-ingest/cwl-parser.mjs";
 import { canonicalizeCwlModule, printCwlModule } from "./hub-ingest/cwl-print.mjs";
+import { cwlDrift, cwlDriftSummary } from "./hub-ingest/cwl-drift.mjs";
 import { seedDraftDnaFromCwlPath } from "./hub-ingest/cwl-dna-seed.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -31,6 +32,8 @@ Commands:
   emit-check <file.cwl> [--stdout]
                                 CWL → WebIR → thin emit reverse report
                                 (needs WebIR; holes stay honest)
+  drift <file.cwl> <code> [--summary]
+                                RFC-0051: <code> = WebIR JSON | emitted app dir | .cwl; exit 1 on drift
   dna-seed <file.cwl> [--profile <deploy-profile.json>]
                                 RFC-0022/0023 draft DNA JSON (no Helix)
 
@@ -377,6 +380,28 @@ async function runCommand(cmd, positional, flags, opts = {}) {
         process.stdout.write(text.endsWith("\n") ? text : `${text}\n`);
       }
       return ok ? 0 : 1;
+    }
+    case "drift": {
+      const [file, codePath] = positional;
+      if (!file || !codePath) throw new Error("drift requires <file.cwl> <code: webir.json | app dir | .cwl>");
+      const abs = resolve(file);
+      const declared = canonicalizeCwlModule(parseCwlModule(await readFile(abs, "utf8"), abs));
+      let code = resolve(codePath);
+      if ((await stat(code)).isDirectory()) {
+        const wj = join(code, "src/webir.json");
+        code = await stat(wj).then(() => wj, () => join(code, "routes.cwl"));
+      }
+      let codeCwl;
+      if (code.endsWith(".json")) {
+        const { loadWebir } = await import("./hub-ingest/load-webir.mjs");
+        const { emitCwlFromWebirModule } = await import("./hub-ingest/hub-emit-cwl-webir.mjs");
+        const webir = await loadWebir();
+        codeCwl = emitCwlFromWebirModule(webir.moduleFromGoldenSnapshot(await readFile(code, "utf8")), { moduleName: "code_surface" }).text;
+      } else codeCwl = await readFile(code, "utf8");
+      const report = { ...cwlDrift(declared, canonicalizeCwlModule(parseCwlModule(codeCwl, code))), path: abs, code };
+      if (flags.has("summary")) process.stderr.write(`${cwlDriftSummary(report)}\n`);
+      printJson(report);
+      return report.ok ? 0 : 1;
     }
     case "dna-seed":
     case "seed-dna": {
