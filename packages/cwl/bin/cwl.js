@@ -182,6 +182,9 @@ async function runCommand(cmd, positional, flags, opts = {}) {
         "emit-check requires the chrysalis-cwl pillar CLI (npm run cwl -- emit-check …); packable @chrysalis/cwl has no WebIR",
       );
     }
+    case "drift": {
+      throw new Error("drift requires the chrysalis-cwl pillar CLI (npm run cwl -- drift …); the code surface is lifted via WebIR. Use cwlDrift from @chrysalis/cwl/drift on two parsed modules.");
+    }
     case "diagnose": {
       if (flags.has("stdin")) {
         const name = opts.name || "stdin.cwl";

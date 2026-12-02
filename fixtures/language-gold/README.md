@@ -94,6 +94,7 @@ Convert may keep separate hub golds; they must not contradict this grammar.
 | `84-site-100-contract` | 100% CWL contract: owned assets, host effects, named outsides | 0029 |
 | `98-enforce-auth-csrf` | Per-route enforce facts for `auth.require` / `csrf.verify` | 0049 |
 | `99-enforce-rate` | `rate.limit` burst + key (ip/session/header) | 0050 |
+| `100-drift` | code vs declared `.cwl`: added route, dropped/changed auth | 0051 |
 
 ## Parseable subset notes (0.1.8)
 
@@ -127,3 +128,4 @@ npm run smoke:cwl-runtime-matrix    # execute README runtime-ok + allowlist
 2. Prefer real RFC examples over invented mega-apps.  
 3. Holes must be explicit — never “pass” by omitting unsupported syntax.  
 4. When adding syntax, add a gold **in the same change** as parser/print.
+

@@ -1,0 +1,1 @@
+RFC-0051 drift. `routes.cwl` is declared; `clean/` matches it, `drifted/` adds `GET /debug`, drops `auth.require` on `/transfer` and renames the `/me` auth cookie. Run `npm run cwl -- drift fixtures/language-gold/100-drift/routes.cwl fixtures/language-gold/100-drift/drifted`. Checked by `npm run test:cwl-drift`.

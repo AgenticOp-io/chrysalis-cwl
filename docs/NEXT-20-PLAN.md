@@ -9,7 +9,7 @@ Rules: holes over invention. Every language change ships an RFC and a gold. Each
 
 - [ ] 1. RFC-0049: enforce semantics for declared `auth` and `csrf` (what a runtime or firewall must reject, with reason codes) + gold
 - [ ] 2. RFC-0050: `rate.limit` key and window semantics for enforcement (declared only, never learned) + gold
-- [ ] 3. RFC-0051 + `cwl drift`: compare an app's code surface (ingested to WebIR) with its `.cwl`; report added routes, dropped auth, changed shapes + gold
+- [x] 3. RFC-0051 + `cwl drift`: compare an app's code surface (ingested to WebIR) with its `.cwl`; report added routes, dropped auth, changed shapes + gold
 - [ ] 4. `runtime-cwl` enforces value shapes (400 with reason) + test
 - [ ] 5. `runtime-cwl` enforces declared auth, CSRF and rate limits + test
 - [ ] 6. LSP / editor grammar covers RFC 0046–0051 (highlight + diagnostics) + VSIX build
