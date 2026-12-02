@@ -27,6 +27,7 @@ const FILES = [
   "cwl-layout.mjs",
   "cwl-dna-seed.mjs",
   "cwl-db.mjs",
+  "cwl-enforce.mjs",
 ];
 
 mkdirSync(LIB, { recursive: true });

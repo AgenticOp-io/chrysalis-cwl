@@ -92,6 +92,8 @@ Convert may keep separate hub golds; they must not contradict this grammar.
 | `82-database` | `engine` plus bound select, insert, update, and delete | 0020 |
 | `83-host-site-emit` | static Hosting emit; host fills year and device; demo deploy refuses live `agenticops` | 0029 |
 | `84-site-100-contract` | 100% CWL contract: owned assets, host effects, named outsides | 0029 |
+| `98-enforce-auth-csrf` | Per-route enforce facts for `auth.require` / `csrf.verify` | 0049 |
+| `99-enforce-rate` | `rate.limit` burst + key (ip/session/header) | 0050 |
 
 ## Parseable subset notes (0.1.8)
 
