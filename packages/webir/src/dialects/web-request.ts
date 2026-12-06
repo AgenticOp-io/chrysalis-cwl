@@ -14,6 +14,11 @@ export interface RouteAttrs {
   readonly path: string;
   /** Ordered parameter names extracted from the path. */
   readonly pathParams: ReadonlyArray<{ name: string; type: WebIRType }>;
+  /** RFC 0046 declared value shapes by binding name; omitted when none declared. */
+  readonly valueShapes?: {
+    readonly query: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+    readonly body: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  };
 }
 
 export interface HandlerAttrs {
