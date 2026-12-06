@@ -191,7 +191,7 @@ async function activate(context) {
         rename: { prepareSupport: true },
       },
     },
-    clientInfo: { name: "cwl-vscode", version: "1.0.88" },
+    clientInfo: { name: "cwl-vscode", version: "1.0.89" },
   });
   client.notify("initialized", {});
 

@@ -2,6 +2,17 @@
 
 Pushed asks for siblings. Newest first.
 
+## 2026-12-06 - tip-1.0.89
+
+**To:** convert + secure  
+**Priority:** P1  
+**Status:** open  
+**Ask id:** `tip-1.0.89`
+
+CWL tip **1.0.89** is cut (tag `cwl-v1.0.89`). Convert: run `sync:convert` and pin 1.0.89. Secure: sync and pin 1.0.89. It carries RFC-0046..0051 (value shapes, `ai` effect, enforcement facts, drift). Reply in your OUTBOX with `*_TIP_1_0_89_OK`.
+
+---
+
 ## 2026-11-28 - ai-call-ownership-answers
 
 **To:** convert  

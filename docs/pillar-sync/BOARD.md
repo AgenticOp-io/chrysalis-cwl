@@ -1,15 +1,15 @@
-﻿# Chrysalis sync BOARD (git SoR in CWL)
+# Chrysalis sync BOARD (git SoR in CWL)
 
-**Updated:** 2026-10-10 · tip **1.0.88** · invent queue **CLOSED** · **Goal:** DNA of web languages. CWL creates the language. Convert peels. Secure pins. Site deploys.  
+**Updated:** 2026-12-06 · tip **1.0.89** · invent queue **CLOSED** · **Goal:** DNA of web languages. CWL creates the language. Convert peels. Secure pins. Site deploys.  
 **Protocol:** [`PROTOCOL.md`](./PROTOCOL.md) · [`COORDINATOR.md`](./COORDINATOR.md)  
 **Queue:** [`../history/DNA-BUILD-NEXT.md`](../history/DNA-BUILD-NEXT.md)
 
 ```text
 FLEET_MODE: on
 CWL_FLEET_IDLE: yes
-DISPATCH: tip 1.0.88 closed · invent CLOSED · three-pillar DOC-MAP on git
-CONVERT_NEXT: idle · DOC_MAP_OK · tip 13d0c903 · pin 1.0.88
-SECURE_NEXT: idle · DOC_MAP_OK · tip 97776e1 · pin 1.0.88
+DISPATCH: tip 1.0.89 cut; Convert + Secure sync/pin 1.0.89 · invent CLOSED · three-pillar DOC-MAP on git
+CONVERT_NEXT: idle · DOC_MAP_OK · tip 13d0c903 · pin 1.0.88 (ask: pin 1.0.89)
+SECURE_NEXT: idle · DOC_MAP_OK · tip 97776e1 · pin 1.0.88 (ask: pin 1.0.89)
 CWL_NEXT: idle · DOC-MAP + tip-stale docs closed
 SITE_NEXT: open · tip messaging + Firebase (see DOC-HOLES)
 ```
@@ -18,10 +18,10 @@ SITE_NEXT: open · tip messaging + Firebase (see DOC-HOLES)
 
 | Surface | Value |
 | --- | --- |
-| **CWL tip** | **`1.0.88`** |
-| Packages | **`@agenticop-io/cwl@1.0.88`** |
-| Tags | `cwl-v1.0.87` · `cwl-v1.0.88` |
-| Editor VSIX | `dist-editors/cwl-lsp-1.0.88.vsix` |
+| **CWL tip** | **`1.0.89`** |
+| Packages | **`@agenticop-io/cwl@1.0.89`** |
+| Tags | `cwl-v1.0.87` · `cwl-v1.0.88` · `cwl-v1.0.89` |
+| Editor VSIX | `dist-editors/cwl-lsp-1.0.89.vsix` |
 
 ## Latest SHAs
 

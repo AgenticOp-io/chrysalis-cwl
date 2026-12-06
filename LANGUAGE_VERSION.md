@@ -1,17 +1,17 @@
-﻿# CWL language version
+# CWL language version
 
 | Field | Value |
 | --- | --- |
 | **Language** | Chrysalis Web Language (CWL) |
-| **Goal** | DNA of web languages. Tip `1.0.88` makes traffic-DNA proof a first-class genome cell — named units with quorum, lineage, witness, and scope — so Convert and Secure share a bar no other web language declares. |
-| **Version** | `1.0.88` |
-| **Status** | DNA proof units · Phase 1.x invent queue **CLOSED** (residual-driven standing goal) |
-| **Date** | 2026-10-10 |
+| **Goal** | DNA of web languages. Tip `1.0.89` adds declared value shapes, the `ai` effect, enforcement facts and `cwl drift`, so Convert and Secure can check what a page declares. |
+| **Version** | `1.0.89` |
+| **Status** | RFC-0046..0051: value shapes, ai effect, enforcement facts, drift; editor + docs |
+| **Date** | 2026-12-06 |
 
 ## What this version means
 
-- RFC-0045 + gold `97`: `dna proof <name> { … }`, `use dna proof <name>;`
-- Quorum · lineage · supersedes · witness · scope (flat or inside the unit)
+- RFC-0046..0051: value shapes, `ai model` effect, enforcement facts (`cwl enforce`), `cwl drift`, mcp/enforce hole diagnostics in the LSP
+- Prior tip **1.0.88:** DNA proof units (RFC-0045)
 - Prior tip **1.0.87:** multi-fingerprint · `match bank` · `dna expect` (RFC-0044)
 
 ## Gate

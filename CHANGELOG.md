@@ -1,5 +1,10 @@
 # CWL language changelog
 
+## 1.0.89 - 2026-12-06
+
+- RFC-0046..0051: value shapes, `ai model` effect, enforcement facts, `cwl drift`; runtime-cwl enforces shapes/auth/csrf/rate
+- Editor grammar + LSP hole diagnostics for the above; CWL.md / HOWTO sections
+
 ## 1.0.88 hygiene — 2026-10-10
 
 - ASCII `packages/cwl` description (VS Code npm task parse)
