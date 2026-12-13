@@ -1,6 +1,6 @@
 # Chrysalis sync BOARD (git SoR in CWL)
 
-**Updated:** 2026-12-06 · tip **1.0.89** · invent queue **CLOSED** · **Goal:** DNA of web languages. CWL creates the language. Convert peels. Secure pins. Site deploys.  
+**Updated:** 2026-12-12 · tip **1.0.89** · invent queue **CLOSED** · **Goal:** DNA of web languages. CWL creates the language. Convert peels. Secure pins. Site deploys.  
 **Protocol:** [`PROTOCOL.md`](./PROTOCOL.md) · [`COORDINATOR.md`](./COORDINATOR.md)  
 **Queue:** [`../history/DNA-BUILD-NEXT.md`](../history/DNA-BUILD-NEXT.md)
 
@@ -8,8 +8,8 @@
 FLEET_MODE: on
 CWL_FLEET_IDLE: yes
 DISPATCH: tip 1.0.89 cut; Convert + Secure sync/pin 1.0.89 · invent CLOSED · three-pillar DOC-MAP on git
-CONVERT_NEXT: idle · DOC_MAP_OK · tip 13d0c903 · pin 1.0.88 (ask: pin 1.0.89)
-SECURE_NEXT: idle · DOC_MAP_OK · tip 97776e1 · pin 1.0.88 (ask: pin 1.0.89)
+CONVERT_NEXT: idle · pin 1.0.89 on main (4cf97fd7) · NEXT-20 items 9-13 landed
+SECURE_NEXT: idle · pin 1.0.89 on main (29b78ee) · NEXT-20 items 14-18 landed
 CWL_NEXT: idle · DOC-MAP + tip-stale docs closed
 SITE_NEXT: open · tip messaging + Firebase (see DOC-HOLES)
 ```
@@ -27,9 +27,9 @@ SITE_NEXT: open · tip messaging + Firebase (see DOC-HOLES)
 
 | Pillar | Branch | SHA | Note |
 | --- | --- | --- | --- |
-| **CWL** | `main` | 34298b5 | tip **1.0.88** · invent CLOSED · PR #133/#134 |
-| **Convert** | `main` | e7a34073 | **CONVERT_TIP_1_0_88_OK** · [PR #100](https://github.com/AgenticOp-io/chrysalis/pull/100) merged · sibling `cwl-v1.0.88` |
-| **Secure** | `main` | 281a4fb | **SECURE_TIP_1_0_88_OK** · [PR #49](https://github.com/AgenticOp-io/chrysalis-security/pull/49) merged |
+| **CWL** | `main` | 0a9e063 | tip **1.0.89** · NEXT-20 1-8 landed |
+| **Convert** | `main` | 4cf97fd7 | pin **1.0.89** · Hono/Fastify enforce value shapes |
+| **Secure** | `main` | 29b78ee | pin **1.0.89** · cutover + attack corpus green (win32; Linux/docker smokes skipped) |
 | **Site** | `main` | ce6a72f | idle |
 
 ## Who builds next
