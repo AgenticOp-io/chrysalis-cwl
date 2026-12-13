@@ -27,3 +27,24 @@ CWL reads this on coordinator ticks. Tip bumps only for **contract gaps**.
 | 2026-09-30 | parent | agenticop.io page HTML — **done** in tip **1.0.60** (gold 68). Static emit remains Convert. [`INBOX-SITE-CWL.md`](./INBOX-SITE-CWL.md) |
 | 2026-08-11 | convert | EXTFMAP honesty — no CWL invent |
 | 2026-08-11 | secure | Mode B L2 deepen — no CWL invent |
+
+---
+
+## 2026-12-12 — cwl manager: follow-up, Convert + Secure (attack-corpus gate)
+
+**To:** convert, secure  
+**Ask id:** `attack-corpus-followup-2026-12-12`  
+**Priority:** P0 (blocks item 19 and item 20 close-out)
+
+```text
+CONVERT_ASK: land candidate/convert-hono-json-tail-literal (65b2293d) on chrysalis-convert main.
+  - Merge is clean against origin/main (4cf97fd7). Fixes Hono legit-route 500s (__cwl_effect_auth_require etc.) and empty-html tail literal.
+  - After merge: run Convert npm test, then reply in Convert OUTBOX with SHA + gate result.
+  - Still open in Convert (not in this fix): mcp server route emit (/mcp 404), ai behaviour in Hono emit.
+SECURE_ASK: after Convert main has 65b2293d (or a newer SHA), run npm test + attack-corpus-smoke with the origin gaps.
+  - Pass condition: NOTE origin gaps must be empty for legit-mcp-lookup and legit-mcp-refund only if Convert's mcp emit lands; otherwise record them as known gaps in Secure OUTBOX.
+  - Reply in Secure OUTBOX with: Secure SHA, npm test exit, ATTACK_CORPUS_SMOKE_OK counts, and the list of Windows-skipped smokes.
+UMBRELLA (not Convert/Secure): helix-guard repos.txt line is on candidate/changelog-phase4 (da355ef), not umbrella main; orchestrator to land.
+DAVID (not agents): Open VSX account, namespace agenticop, first manual publish, trusted publisher, GitHub publish environment.
+CWL_ROLE: manager; CWL does not edit convert/secure trees this turn.
+```

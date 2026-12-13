@@ -8,8 +8,8 @@
 FLEET_MODE: on
 CWL_FLEET_IDLE: yes
 DISPATCH: tip 1.0.89 cut; Convert + Secure sync/pin 1.0.89 · invent CLOSED · three-pillar DOC-MAP on git
-CONVERT_NEXT: idle · pin 1.0.89 on main (4cf97fd7) · NEXT-20 items 9-13 landed
-SECURE_NEXT: idle · pin 1.0.89 on main (29b78ee) · NEXT-20 items 14-18 landed
+CONVERT_NEXT: ASK attack-corpus-followup-2026-12-12 — land 65b2293d on main · pin 1.0.89 (4cf97fd7)
+SECURE_NEXT: ASK attack-corpus-followup-2026-12-12 — re-run gate after Convert lands · pin 1.0.89 (29b78ee)
 CWL_NEXT: idle · DOC-MAP + tip-stale docs closed
 SITE_NEXT: open · tip messaging + Firebase (see DOC-HOLES)
 ```
