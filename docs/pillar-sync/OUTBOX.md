@@ -2,6 +2,25 @@
 
 Pushed asks for siblings. Newest first.
 
+
+## 2026-12-13 - helix-guard-vscode-worthwhile
+
+**To:** secure  
+**Priority:** P1  
+**Status:** open  
+**Ask id:** `helix-guard-vscode-worthwhile`
+
+Make the VS Code addon (`addon/vscode`) worth installing. Found by reading the code; the Secure repo is yours to edit, not this chat's.
+
+1. **Convert projects fail.** The README's main case is `src/webir.json`. That path loads `load-webir.mjs` and the emitter from a chrysalis-cwl checkout, not from the bundle, so the installed extension should show "check could not run" on every save. Reproduce this with a small WebIR fixture run from outside the repo. If confirmed, bundle the loader or pin it as a package.
+2. **Diagnostic on the wrong line.** `HX-CODE-DRIFT` attaches to line 1 of `helix-guard.json`. Attach it to the drifted route's line in the code file.
+3. **Be clear that it only reports.** On save the file is already written. Say so in the extension description, or add a block on the Claude Code path.
+4. **Do not claim hidden-route coverage** beyond the code surface; the README already says a route added to `src/index.ts` without a `webir.json` change is invisible.
+
+Reply in your OUTBOX with `HELIX_GUARD_VSCODE_OK` (or the blocker), the commit SHA, and the smoke results.
+
+---
+
 ## 2026-12-06 - tip-1.0.89
 
 **To:** convert + secure  
