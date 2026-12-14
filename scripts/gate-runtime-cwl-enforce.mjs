@@ -148,6 +148,19 @@ await expect("no enforce config", api.createCwlRuntime({ module }), { path: "/se
   if (enf.size() !== 1) failures.push(`rate buckets after sweep: ${enf.size()} != 1`);
 }
 
+// Client IP behind a reverse proxy: forwarded header is read only from trusted peers, rightmost untrusted hop wins
+{
+  const { clientIpFromRequest } = api;
+  const eq = (name, got, want) => { if (got !== want) failures.push(`clientIp ${name}: ${got} != ${want}`); };
+  eq("untrusted peer ignores XFF", clientIpFromRequest("198.51.100.7", "1.2.3.4", ["10.0.0.1"]), "198.51.100.7");
+  eq("no trust list", clientIpFromRequest("10.0.0.1", "1.2.3.4", []), "10.0.0.1");
+  eq("trusted proxy yields client", clientIpFromRequest("10.0.0.1", "203.0.113.5", ["10.0.0.1"]), "203.0.113.5");
+  eq("spoofed prepend ignored", clientIpFromRequest("10.0.0.1", "6.6.6.6, 203.0.113.5", ["10.0.0.1"]), "203.0.113.5");
+  eq("chained trusted hops", clientIpFromRequest("10.0.0.2", "203.0.113.5, 10.0.0.1", ["10.0.0.1", "10.0.0.2"]), "203.0.113.5");
+  eq("mapped v4 peer", clientIpFromRequest("::ffff:10.0.0.1", "203.0.113.5", ["10.0.0.1"]), "203.0.113.5");
+  eq("missing header", clientIpFromRequest("10.0.0.1", null, ["10.0.0.1"]), "10.0.0.1");
+}
+
 const ok2 = failures.length === 0;
 console.log(JSON.stringify({ kind: "chrysalis.cwl.runtime-cwl.enforce-gate", ok: ok2, failures }, null, 2));
 if (ok2) console.log("CWL_RUNTIME_ENFORCE_OK");

@@ -1,6 +1,7 @@
 export {
   CWL_RUNTIME_KIND,
   CWL_RUNTIME_SCHEMA_VERSION,
+  clientIpFromRequest,
   createCwlRuntime,
   loadModuleFromGoldenJson,
   type CwlRuntimeConfig,

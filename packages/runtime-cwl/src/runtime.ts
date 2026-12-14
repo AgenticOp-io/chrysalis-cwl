@@ -68,6 +68,33 @@ export interface CwlRuntimeConfig {
   readonly enforce?: CwlEnforcement;
   /** Clock for the rate window (tests). Default `Date.now`. */
   readonly now?: () => number;
+  /**
+   * Addresses of reverse proxies allowed to set `X-Forwarded-For`. Empty or absent
+   * means the socket address is the client (the safe default). A forwarded header is
+   * read only when the socket peer is listed here.
+   */
+  readonly trustedProxies?: readonly string[];
+}
+
+const normIp = (ip: string) => ip.trim().replace(/^::ffff:/i, "");
+
+/**
+ * Client IP for rate limiting. Walks `X-Forwarded-For` from the right, skipping
+ * trusted proxies, so a client cannot inject a value by prepending entries.
+ */
+export function clientIpFromRequest(
+  socketIp: string | undefined,
+  forwardedFor: string | null,
+  trustedProxies: readonly string[] = [],
+): string {
+  const peer = normIp(socketIp ?? "unknown");
+  const trusted = new Set(trustedProxies.map(normIp));
+  if (!trusted.has(peer) || !forwardedFor) return peer;
+  const hops = forwardedFor.split(",").map(normIp).filter((h) => h.length > 0);
+  for (const hop of hops.reverse()) {
+    if (!trusted.has(hop)) return hop;
+  }
+  return peer;
 }
 
 export interface CwlRuntimeHandle {
@@ -448,7 +475,11 @@ export function createCwlRuntime(config: CwlRuntimeConfig): CwlRuntimeHandle {
         url,
         new Headers(req.headers as HeadersInit),
         bodyText,
-        req.socket.remoteAddress,
+        clientIpFromRequest(
+          req.socket.remoteAddress,
+          req.headers["x-forwarded-for"] === undefined ? null : String(req.headers["x-forwarded-for"]),
+          config.trustedProxies,
+        ),
       );
       res.statusCode = response.status;
       response.headers.forEach((v, k) => {
