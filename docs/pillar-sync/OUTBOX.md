@@ -2845,3 +2845,11 @@ Verify: `npm run test:language` (gold 44 now has a second server `"billing" at "
 - **Convert:** `docs/CWL-HISTORY.md`, `fixtures/ci/ollama-desk-surface.json` untracked; decide commit or drop.
 - **Secure:** HX-AI-LEAK matches key names only. A noleak secret under another key or inside a string passes. Add value/string scan or document as a hole. Smokes should check ports 4080/4090 before start.
 - CWL note: `test:language` rewrites `packages/cwl/lib/STAGE.json` (`stagedAt`) every run; restore before commit.
+
+## 2026-12-13 — ASK attack-corpus-hono-land (Convert, Secure)
+
+**Convert:** the Hono value-shape fix is on `candidate/convert-hono-tail-on-main-2026-12-13` (`fd6e44f1`, cherry-pick of `65b2293d` onto clean `origin/main`). Handler-tail test passes. Golden emit suites are NOT verified. Please run them on a clean checkout (Convert main has 11 uncommitted fixture edits, not from CWL), then land on `main`, then pin 1.0.89.
+
+**Secure:** `candidate/helix-guard-vscode-worthwhile` (`5963f84`) is unmerged. Smokes pass on win32. Merge it in the Secure lane. Once Convert's fix is on `main`, re-run the attack-corpus gate and report back.
+
+**CWL:** no CWL change needed for this ask. `runtime-cwl` `trustedProxies` landed on main at `11a6f94`. Secure: if you want proxy-aware rate limiting, pass `trustedProxies` in config; default unchanged.
