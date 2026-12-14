@@ -6,6 +6,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { ROOT, installRuntimeDepHooks, loadRuntimeApi } from "./cwl-runtime-smoke-lib.mjs";
 
 installRuntimeDepHooks();
@@ -133,6 +134,19 @@ await expect("burst after 1s", rl, { path: "/burst", headers: a }, 200);
 
 // Without `enforce` nothing changes (existing behaviour)
 await expect("no enforce config", api.createCwlRuntime({ module }), { path: "/search?q=A" }, 200);
+
+// Rate buckets for one-off clients are swept after the 60s window (no unbounded Map growth)
+{
+  const { createEnforcer } = await import(pathToFileURL(join(ROOT, "packages/runtime-cwl/dist/enforce.js")).href);
+  let now = 0;
+  const enf = createEnforcer({ facts: [{ method: "GET", path: "/limited", rate: { rpm: 1000, windowSeconds: 60, burst: 1000, by: "ip", header: null, reject: "rate.exceeded" } }], routes: [] }, () => now);
+  const req = (ip) => ({ method: "GET", pattern: "/limited", headers: new Headers(), cookies: {}, query: {}, post: {}, sessionLive: false, ip });
+  for (let i = 0; i < 500; i++) enf.check(req(`10.0.0.${i}`));
+  if (enf.size() !== 500) failures.push(`rate buckets before sweep: ${enf.size()} != 500`);
+  now = 60_000;
+  enf.check(req("10.9.9.9"));
+  if (enf.size() !== 1) failures.push(`rate buckets after sweep: ${enf.size()} != 1`);
+}
 
 const ok2 = failures.length === 0;
 console.log(JSON.stringify({ kind: "chrysalis.cwl.runtime-cwl.enforce-gate", ok: ok2, failures }, null, 2));

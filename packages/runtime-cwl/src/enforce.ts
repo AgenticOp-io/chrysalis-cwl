@@ -105,12 +105,21 @@ export function createEnforcer(enf: CwlEnforcement, now: () => number) {
   const routes = new Map(enf.routes.map((r) => [key(r.method, r.path), r]));
   // shortcut: in-memory per-process counter, use a shared store for multi-instance
   const buckets = new Map<string, Bucket>();
+  let lastSweep = -Infinity;
+  // Drop expired buckets at most once a minute so one-off clients cannot grow the Map forever.
+  const sweep = (t: number) => {
+    if (t - lastSweep < 60_000) return;
+    lastSweep = t;
+    for (const [k, b] of buckets) if (t - b.start >= 60_000) buckets.delete(k);
+  };
 
   return {
     /** Holes in the facts: declared but not enforced. */
     holes(method: string, pattern: string): readonly string[] {
       return facts.get(key(method, pattern))?.holes ?? [];
     },
+    /** Live rate buckets (for tests and ops). */
+    size: (): number => buckets.size,
     /** Order per RFC-0049: rate, auth, csrf; then RFC-0046 shapes. */
     check(r: EnforceRequest): Reject | null {
       const k = key(r.method, r.pattern);
@@ -122,6 +131,7 @@ export function createEnforcer(enf: CwlEnforcement, now: () => number) {
         else if (by === "header" && header && r.headers.get(header)) who = `h:${r.headers.get(header)}`;
         const bk = `${k}|${who}`;
         const t = now();
+        sweep(t);
         let b = buckets.get(bk);
         if (!b || t - b.start >= 60_000) buckets.set(bk, (b = { start: t, count: 0, recent: [] }));
         b.recent = b.recent.filter((x) => t - x < 1000);
