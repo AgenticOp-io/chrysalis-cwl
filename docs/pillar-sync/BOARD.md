@@ -8,9 +8,9 @@
 FLEET_MODE: on
 CWL_FLEET_IDLE: yes
 DISPATCH: tip 1.0.89 cut; Convert + Secure sync/pin 1.0.89 · invent CLOSED · three-pillar DOC-MAP on git
-CONVERT_NEXT: ASK attack-corpus-followup-2026-12-12 — land 65b2293d on main · pin 1.0.89 (4cf97fd7)
-SECURE_NEXT: ASK attack-corpus-followup-2026-12-12 — re-run gate after Convert lands · pin 1.0.89 (29b78ee)
-CWL_NEXT: idle · DOC-MAP + tip-stale docs closed
+CONVERT_NEXT: ASK attack-corpus-hono-land-2026-12-13 — land candidate/convert-hono-tail-on-main-2026-12-13 (fd6e44f1) on main after golden emit suites on a clean checkout · pin 1.0.89
+SECURE_NEXT: ASK attack-corpus-hono-land-2026-12-13 — merge candidate/helix-guard-vscode-worthwhile (5963f84) · re-run attack-corpus gate after Convert lands
+CWL_NEXT: idle for asks · runtime-cwl trustedProxies landed (11a6f94); rate-limit sweep landed (58c7679)
 SITE_NEXT: open · tip messaging + Firebase (see DOC-HOLES)
 ```
 
@@ -27,7 +27,7 @@ SITE_NEXT: open · tip messaging + Firebase (see DOC-HOLES)
 
 | Pillar | Branch | SHA | Note |
 | --- | --- | --- | --- |
-| **CWL** | `main` | 0a9e063 | tip **1.0.89** · NEXT-20 1-8 landed |
+| **CWL** | `main` | 8ca4a6c | tip **1.0.89** · runtime-cwl rate-limit sweep + trustedProxies · ask 2026-12-13 posted |
 | **Convert** | `main` | 4cf97fd7 | pin **1.0.89** · Hono/Fastify enforce value shapes |
 | **Secure** | `main` | 29b78ee | pin **1.0.89** · cutover + attack corpus green (win32; Linux/docker smokes skipped) |
 | **Site** | `main` | ce6a72f | idle |

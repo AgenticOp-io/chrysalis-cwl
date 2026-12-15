@@ -13,6 +13,6 @@
 FLEET_MODE: on
 CWL_FLEET_IDLE: yes
 ORDER: next-20-close-out
-NEXT: site tip copy / Firebase (ops)
+NEXT: site tip copy / Firebase (ops) · Convert: land Hono candidate fd6e44f1 on main · Secure: merge helix-guard 5963f84, re-run attack corpus
 RULE: maps + holes files; no tip invent; Convert/Secure DOC-HOLES remain honest
 ```
