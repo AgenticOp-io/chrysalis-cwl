@@ -5,8 +5,8 @@
 | Pillar | Status | SHA / note |
 | --- | --- | --- |
 | **CWL** | done | DOC-MAP + tip **1.0.88** publish/howto (candidate) |
-| **Convert** | done | `4cf97fd7` · pin 1.0.89 |
-| **Secure** | done | `29b78ee` · pin 1.0.89 · cutover + attack corpus pass |
+| **Convert** | done | `fd6e44f1` on main · pin 1.0.89 · 4 golden tests red (pre-existing) |
+| **Secure** | done | `5963f84` on main · pin 1.0.89 · npm test green · attack corpus pass |
 | **Site** | open | tip messaging + Firebase redeploy |
 
 ```text
