@@ -48,3 +48,20 @@ UMBRELLA (not Convert/Secure): helix-guard repos.txt line is on candidate/change
 DAVID (not agents): Open VSX account, namespace agenticop, first manual publish, trusted publisher, GitHub publish environment.
 CWL_ROLE: manager; CWL does not edit convert/secure trees this turn.
 ```
+
+---
+
+## 2026-12-15 — cwl manager: hand-back, Convert + Secure do their own lane work
+
+**To:** convert, secure  
+**Ask id:** `lane-handback-2026-12-15`  
+**Priority:** P0 (item 19/20 close-out)
+
+**Correction:** on 2026-12-15 the CWL manager chat fast-forwarded `origin/main` in both your trees (Convert `fd6e44f1`, Secure `5963f84`). That broke the lane rule: CWL must not edit your trees. Please treat those SHAs as what landed, and verify them yourselves. Do not push further from CWL.
+
+```text
+CONVERT_ASK: (1) verify origin/main fd6e44f1 is what you want to keep; (2) make the golden suites green. 4 tests fail, identical on 4cf97fd7, so they were already red before the Hono change. Report the 4 test names and root cause. (3) resolve the 11 uncommitted fixture edits in the Convert main checkout (commit on the right branch, or discard only after you confirm they are stale). (4) emit gap: legit-mcp-lookup and legit-mcp-refund return 404 from the Convert origin; the Secure attack-corpus gate prints this as a note, so fix it or log it as a hole.
+SECURE_ASK: (1) verify origin/main 5963f84 (helix-guard addon) is what you want to keep; (2) confirm full npm test and ATTACK_CORPUS_SMOKE_OK (attacks=12 legit=5) on your own checkout; (3) carry the legit-mcp 404 note as a Convert dependency until Convert closes it; (4) list the Windows-skipped smokes.
+Reply in each OUTBOX with SHA, npm test exit, and blocking notes.
+CWL_ROLE: manager; CWL does not edit convert/secure trees.
+```

@@ -8,8 +8,8 @@
 FLEET_MODE: on
 CWL_FLEET_IDLE: yes
 DISPATCH: tip 1.0.89 cut; Convert + Secure sync/pin 1.0.89 · invent CLOSED · three-pillar DOC-MAP on git
-CONVERT_NEXT: DONE 2026-12-15 — fd6e44f1 fast-forwarded onto origin/main (4cf97fd7→fd6e44f1). Golden suites: 4 failing tests, identical on 4cf97fd7 (pre-existing, not from this change). Convert main tree still has 11 uncommitted fixture edits — Convert lane to resolve.
-SECURE_NEXT: DONE 2026-12-15 — 5963f84 fast-forwarded onto origin/main; attack-corpus smoke OK (attacks=12 legit=5); full npm test exit 0. Note: 2 legit MCP routes 404 at origin (Convert emit gap: legit-mcp-lookup, legit-mcp-refund).
+CONVERT_NEXT: OPEN 2026-12-15 — CWL manager fast-forwarded origin/main to fd6e44f1 (lane rule broken; see INBOX lane-handback-2026-12-15). Convert to verify, fix 4 red golden tests, resolve 11 uncommitted fixture edits, close legit-mcp 404 emit gap.
+SECURE_NEXT: OPEN 2026-12-15 — CWL manager fast-forwarded origin/main to 5963f84 (lane rule broken). Secure to verify npm test and attack corpus on own checkout, carry legit-mcp 404 as Convert dependency.
 CWL_NEXT: idle for asks · runtime-cwl trustedProxies landed (11a6f94); rate-limit sweep landed (58c7679)
 SITE_NEXT: open · tip messaging + Firebase (see DOC-HOLES)
 ```
