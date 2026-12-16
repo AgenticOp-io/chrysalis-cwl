@@ -560,7 +560,7 @@ npm run sync:convert      # copy when dest is a plain file
 npm run test:cwl-mirrors  # hashes match OR reparse points
 ```
 
-Coordination bus: [`docs/pillar-sync/`](../pillar-sync/README.md).
+Coordination: [`docs/MANAGER-WORKER.md`](../MANAGER-WORKER.md).
 
 Platform orbit (already public): `wptp-ir`, adapters, emitters, `wptp-matrix` under AgenticOp-io — Convert consumes; they are not a second CWL grammar.
 
@@ -597,7 +597,7 @@ Platform orbit (already public): `wptp-ir`, adapters, emitters, `wptp-matrix` un
 | [`CWL.md`](./CWL.md) | Language reference |
 | [`PRIVATE-PILLARS.md`](../history/PRIVATE-PILLARS.md) | Public repo catalog |
 
-**Bump rule:** tip bump updates `LANGUAGE_VERSION.md` **and** `packages/cwl` version together, adds/adjusts golds, and keeps Convert/Secure pins notified via pillar-sync.
+**Bump rule:** tip bump updates `LANGUAGE_VERSION.md` **and** `packages/cwl` version together, adds/adjusts golds, and keeps Convert/Secure pins updated via workers.
 
 ---
 

@@ -43,7 +43,7 @@ CWL is a web language. It is not a universal programming language and not “PHP
 | `docs/language/CWL-SITE-COMPLETE.md` | Complete marketing site + **CWL Certified** |
 | `docs/history/DNA-BUILD-NEXT.md` | Phase 1.x deepen queue |
 | `docs/history/ROADMAP.md` | Pillar roadmap |
-| `docs/pillar-sync/` | Sibling BOARD / OUTBOX (Convert · Secure) |
+| `docs/MANAGER-WORKER.md` | How the CWL manager directs Convert · Secure workers |
 | `fixtures/language-gold/` | Golden `.cwl` fixtures (`01`–`97`) |
 | `fixtures/sites/agenticop-io/` | Public site genome (`npm run smoke:agenticop-site`) |
 | `packages/cwl` | Language package surface |

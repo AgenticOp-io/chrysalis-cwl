@@ -63,7 +63,7 @@ npm run smoke:cwl-site-complete
 | Origin peels, WebIR machine IR, oracle, hub | **Convert** |
 | Traffic DNA, live-match, soak → enforce | **Secure** |
 | Live agenticop.io Firebase | **Site / parent** |
-| Sibling coordination | `docs/pillar-sync/` |
+| Sibling coordination | `docs/MANAGER-WORKER.md` |
 
 ## Cross-pillar doc maps
 

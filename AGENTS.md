@@ -4,13 +4,13 @@ You own **CWL — the DNA of web languages**. It is a language in its own right.
 
 **This workspace / chat is CWL-only.** Separate agents own Convert (`chrysalis-convert`) and Secure (`chrysalis-security`). Do **not** edit those trees from here.
 
-**Sibling sync (required):** `git pull` all three engines each turn. Read [`docs/pillar-sync/BOARD.md`](./docs/pillar-sync/BOARD.md) + [`OUTBOX.md`](./docs/pillar-sync/OUTBOX.md) and sibling OUTBOXes. Write only this repo’s `docs/pillar-sync/`; **commit + push candidate** before ending the turn. Never leave bus edits dirty.
+**Sibling work (manager/worker):** this chat is the **manager**. For Convert and Secure work, open workers (Agent tool) in the sibling repo's own path; they push a `candidate/*` branch and report back. See [`docs/MANAGER-WORKER.md`](./docs/MANAGER-WORKER.md). `git pull` all three engines each turn. No INBOX/OUTBOX/BOARD files.
 
 **Authority / git:** Parent authorizes push — see `AgenticOps/docs/AGENT_AUTHORITY.md` and `AgenticOps/docs/SUBAGENT_PUSH_PROTOCOL.md`.
 
 ## Read first
 
-1. `git pull` CWL + Convert + Secure; then [`docs/pillar-sync/BOARD.md`](./docs/pillar-sync/BOARD.md)
+1. `git pull` CWL + Convert + Secure; then [`docs/MANAGER-WORKER.md`](./docs/MANAGER-WORKER.md)
 2. [`docs/language/CWL-PILLAR-HOME.md`](./docs/language/CWL-PILLAR-HOME.md) — **constitution (full)**
 3. [`docs/language/CWL-HOWTO.md`](./docs/language/CWL-HOWTO.md) — install & use (CLI, package, golds, editor, runtime)
 4. [`docs/language/ROSETTA-UT-PATH.md`](./docs/language/ROSETTA-UT-PATH.md) — Rosetta → UT → DNA path
@@ -29,18 +29,18 @@ Make CWL the language that **replaces any web page**. The page's source is CWL. 
 
 - Mature grammar, RFCs, parser/print/runtime/emit **in this tree only**
 - Add language golds with every syntax/semantics change
-- `npm run test:language` (then post sync ask to Convert INBOX for `sync:convert` — do not patch Convert yourself)
-- When Convert or Secure needs a language change, land it **here** and hand off via **pillar-sync**
+- `npm run test:language` (then open a Convert worker to run `sync:convert`)
+- When Convert or Secure needs a language change, land it **here**, then hand off to a worker
 
 ## Don’t
 
 - Edit `engines/chrysalis-convert` or `engines/chrysalis-security` from this chat
 - Implement Helix DNA firewall features here
 - Implement Convert peels, ST, Pilot Kit, Migration OS, or Chimera product gates here
-- Rely on chat paste alone for sibling coordination — use `docs/pillar-sync/`
+- Rely on chat paste alone for sibling coordination — use workers and git (`docs/MANAGER-WORKER.md`)
 - Turn language RFCs into demo façades
 - Allow convert-only forks of parsers to become the “real” CWL
 
-**Cross-lane:** prefer `AgenticOps/docs/pillar-sync/` INBOX/OUTBOX + BOARD; also Requested CHANGELOG when useful. Sibling agents apply it.
+**Cross-lane:** open a worker in the sibling repo (see `docs/MANAGER-WORKER.md`); also Requested CHANGELOG when useful.
 
 WebIR (`@chrysalis/webir`) is **homeable** from this pillar via `packages/webir` junction (`npm run link:webir` / `smoke:webir`); physical tree still under convert until Phase 0.3 ownership flip — see `packages/WEBIR.md`. Flip is coordinated with the Convert agent.
